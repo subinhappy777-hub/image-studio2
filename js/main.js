@@ -186,6 +186,7 @@ document.querySelectorAll(".tool-btn").forEach(button => {
   button.addEventListener("click", () => {
     const tool = button.dataset.tool;
 
+    closeInlineTextEditor();
     if (tool === "undo") {
       undo();
       return;
@@ -295,6 +296,7 @@ function addText(value, x = null, y = null) {
 
   render();
   setStatus("문구를 추가했습니다.");
+  openInlineTextEditor(item, false, false);
 }
 
 function selectedText() {
@@ -337,6 +339,89 @@ function syncTextControls(text) {
   $("fontFamily").value = text.fontFamily;
   $("fontBold").checked = text.bold || false;
 }
+
+function positionInlineTextEditor(text) {
+  const editor = $("inlineTextEditor");
+  const container = $("canvasContainer");
+  if (!editor || !text) return;
+
+  const layout = measureTextLayout(text);
+  const scaleX = container.clientWidth / canvas.width;
+  const scaleY = container.clientHeight / canvas.height;
+  const width = Math.min(
+    container.clientWidth - 12,
+    Math.max(72, layout.bounds.width * scaleX + 24)
+  );
+  const height = Math.max(42, layout.bounds.height * scaleY + 18);
+
+  editor.style.left = `${layout.centerX * scaleX}px`;
+  editor.style.top = `${layout.centerY * scaleY}px`;
+  editor.style.width = `${width}px`;
+  editor.style.height = `${height}px`;
+  editor.style.fontFamily = text.fontFamily || "sans-serif";
+  editor.style.fontSize = `${layout.fontSize * scaleY}px`;
+  editor.style.fontWeight = text.bold ? "700" : "400";
+  editor.style.color = text.color || "#ffffff";
+}
+
+function openInlineTextEditor(text, selectAll = false, recordHistory = true) {
+  if (!text) return;
+  if (recordHistory) remember();
+
+  state.selectedTextId = text.id;
+  state.inlineEditingTextId = text.id;
+  syncTextControls(text);
+
+  const editor = $("inlineTextEditor");
+  editor.value = text.text;
+  editor.style.display = "block";
+  editor.setAttribute("aria-hidden", "false");
+  render();
+  positionInlineTextEditor(text);
+  editor.focus();
+
+  if (selectAll) {
+    editor.select();
+  } else {
+    editor.setSelectionRange(editor.value.length, editor.value.length);
+  }
+}
+
+function closeInlineTextEditor() {
+  const editor = $("inlineTextEditor");
+  if (!editor || state.inlineEditingTextId === null) return;
+
+  state.inlineEditingTextId = null;
+  editor.style.display = "none";
+  editor.setAttribute("aria-hidden", "true");
+  render();
+}
+
+const inlineTextEditor = $("inlineTextEditor");
+inlineTextEditor?.addEventListener("input", event => {
+  const text = selectedText();
+  if (!text) return;
+
+  text.text = event.target.value.slice(0, 300);
+  const fitted = fitTextToCanvas(text);
+  text.fontSize = fitted.fontSize;
+  text.y = (fitted.layout.centerY / canvas.height) * 100;
+
+  $("textInput").value = text.text;
+  $("fontSize").value = String(text.fontSize);
+  $("fontSizeValue").textContent = String(text.fontSize);
+
+  render();
+  positionInlineTextEditor(text);
+});
+
+inlineTextEditor?.addEventListener("blur", closeInlineTextEditor);
+inlineTextEditor?.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeInlineTextEditor();
+  }
+});
 
 // ======================================
 // 7. 스티커 패널 동적 렌더링
@@ -1215,6 +1300,18 @@ canvas.addEventListener("pointerdown", event => {
   }
 });
 
+canvas.addEventListener("dblclick", event => {
+  if (activeTool !== "text") return;
+
+  const point = getCoords(event);
+  const text = pickText(point.x, point.y);
+  if (!text) return;
+
+  state.selectedTextId = text.id;
+  openInlineTextEditor(text, true);
+  event.preventDefault();
+});
+
 canvas.addEventListener("pointermove", event => {
   if (!drag) return;
 
@@ -1454,6 +1551,7 @@ $("jsonFileInput")?.addEventListener("change", e => {
 });
 
 $("btnOutput").addEventListener("click", () => {
+  closeInlineTextEditor();
   render({ showControls: false });
 
   const format =
@@ -1692,6 +1790,7 @@ function setPreviewMode(mode) {
 }
 
 async function updatePreviewImage() {
+  closeInlineTextEditor();
   const requestId = ++previewRequestId;
   render({ showControls: false });
   let blob;
