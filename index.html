@@ -124,24 +124,14 @@
         <!-- 1. 문구 편집 -->
         <div id="opt-text" class="opt-content active">
 
-          <label for="textInput">문구 입력</label>
+          <input id="textInput" type="hidden" value="나만의 짤을 만들어 보세요!">
 
-          <textarea
-            id="textInput"
-            rows="4"
-            maxlength="300"
-            wrap="soft"
-            spellcheck="true"
-            aria-describedby="textInputHint"
-            placeholder="한글 또는 영문 문구를 입력하세요. 줄바꿈도 사용할 수 있습니다."
-          >나만의 짤을 만들어 보세요!</textarea>
-
-          <p id="textInputHint" class="hint">
-              문구 추가 후 사진 위에서 바로 입력할 수 있습니다. 기존 문구를 두 번 누르면 수정할 수 있어요.
-              최대 300자까지 입력할 수 있고 Enter 키로 줄바꿈할 수 있습니다.
-          </p>
-
-          <button id="addTextBtn" class="secondary" type="button">문구 추가</button>
+          <button
+            id="addTextBtn"
+            class="secondary"
+            type="button"
+            aria-label="사진 위에 새 문구 작성"
+          >사진 위에 문구 작성</button>
 
           <!-- 텍스트 볼드 기능 -->
           <label style="display:flex; align-items:center; gap:8px; margin-top:8px;">
@@ -411,7 +401,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261208-inline-edit-3"></script>
+  <script type="module" src="./js/main.js?v=20261208-inline-edit-4"></script>
 
 </body>
 
