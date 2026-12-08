@@ -349,6 +349,13 @@ input[type="color"] {
   font-weight: bold;
 }
 
+#addTextBtn {
+  width: 100%;
+  white-space: nowrap;
+  font-size: clamp(11px, 1.15vw, 15px);
+  padding-inline: clamp(6px, 1vw, 11px);
+}
+
 .hint {
   color: #718096;
   font-size: 12px;
