@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js";
+} from "./state.js?v=20261208-inline-edit";
 
 // ======================================
 // 1. 저장소 설정
