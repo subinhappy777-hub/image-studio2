@@ -204,16 +204,24 @@ canvas {
 .inline-text-input {
   position: absolute;
   transform: translate(-50%, -50%);
+  min-width: 72px;
+  max-width: calc(100% - 12px);
+  min-height: 42px;
   padding: 6px 10px;
   border: 2px solid #4f8cff;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #111;
-  font-weight: bold;
+  background: rgba(255, 255, 255, 0.92);
   text-align: center;
+  line-height: 1.2;
   outline: none;
+  resize: none;
+  overflow: hidden;
   display: none;
   z-index: 10;
+}
+
+.inline-text-input:focus {
+  box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.22);
 }
 
 /* ======================================
