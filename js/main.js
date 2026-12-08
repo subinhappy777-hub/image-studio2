@@ -350,7 +350,7 @@ function positionInlineTextEditor(text) {
   const scaleY = container.clientHeight / canvas.height;
   const width = Math.min(
     container.clientWidth - 12,
-    Math.max(72, layout.bounds.width * scaleX + 44)
+    Math.max(24, layout.bounds.width * scaleX + 8)
   );
 
   editor.style.left = `${layout.centerX * scaleX}px`;
@@ -369,12 +369,10 @@ function positionInlineTextEditor(text) {
     : [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
   const brightness = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114;
   const lightText = brightness > 155;
-  editor.style.backgroundColor = lightText
-    ? "rgba(15, 23, 42, 0.92)"
-    : "rgba(255, 255, 255, 0.94)";
-  editor.style.textShadow = lightText ? "0 1px 2px #0008" : "none";
+  editor.style.backgroundColor = "transparent";
+  editor.style.textShadow = lightText ? "0 1px 2px #0008" : "0 1px 2px #fff8";
 
-  const neededHeight = Math.max(layout.bounds.height * scaleY + 18, editor.scrollHeight + 2);
+  const neededHeight = Math.max(layout.bounds.height * scaleY + 8, editor.scrollHeight + 2);
   editor.style.height = `${neededHeight}px`;
 }
 
