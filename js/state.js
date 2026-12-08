@@ -22,6 +22,7 @@ export const state = {
 
   selectedTextId: null,
   selectedStickerId: null,
+  inlineEditingTextId: null,
 
   imageScale: 1,
   imageScaleX: 1,
@@ -1033,6 +1034,8 @@ function drawStrokes() {
 
 function drawTexts() {
   for (const text of state.texts) {
+    if (state.inlineEditingTextId === text.id) continue;
+
     ctx.save();
 
     // 텍스트 크기와 줄바꿈 정보를 한 번에 계산
