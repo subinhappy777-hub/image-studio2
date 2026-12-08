@@ -350,18 +350,32 @@ function positionInlineTextEditor(text) {
   const scaleY = container.clientHeight / canvas.height;
   const width = Math.min(
     container.clientWidth - 12,
-    Math.max(72, layout.bounds.width * scaleX + 24)
+    Math.max(72, layout.bounds.width * scaleX + 44)
   );
-  const height = Math.max(42, layout.bounds.height * scaleY + 18);
 
   editor.style.left = `${layout.centerX * scaleX}px`;
   editor.style.top = `${layout.centerY * scaleY}px`;
   editor.style.width = `${width}px`;
-  editor.style.height = `${height}px`;
+  editor.style.height = "auto";
   editor.style.fontFamily = text.fontFamily || "sans-serif";
   editor.style.fontSize = `${layout.fontSize * scaleY}px`;
   editor.style.fontWeight = text.bold ? "700" : "400";
   editor.style.color = text.color || "#ffffff";
+  editor.style.caretColor = text.color || "#ffffff";
+
+  const hex = (text.color || "#ffffff").replace("#", "");
+  const rgb = hex.length === 3
+    ? hex.split("").map(value => parseInt(value + value, 16))
+    : [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
+  const brightness = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114;
+  const lightText = brightness > 155;
+  editor.style.backgroundColor = lightText
+    ? "rgba(15, 23, 42, 0.92)"
+    : "rgba(255, 255, 255, 0.94)";
+  editor.style.textShadow = lightText ? "0 1px 2px #0008" : "none";
+
+  const neededHeight = Math.max(layout.bounds.height * scaleY + 18, editor.scrollHeight + 2);
+  editor.style.height = `${neededHeight}px`;
 }
 
 function openInlineTextEditor(text, selectAll = false, recordHistory = true) {
