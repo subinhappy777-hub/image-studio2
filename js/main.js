@@ -296,7 +296,7 @@ function addText(value, x = null, y = null) {
 
   render();
   setStatus("문구를 추가했습니다.");
-  openInlineTextEditor(item, false, false);
+  openInlineTextEditor(item, true, false);
 }
 
 function selectedText() {
