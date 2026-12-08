@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js";
+} from "./state.js?v=20261208-inline-edit";
 
 // ======================================
 // 1. 파일 형식 확인
