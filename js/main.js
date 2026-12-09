@@ -8,11 +8,10 @@ import {
   AUTO_LAYOUT,
   fitTextToCanvas,
   findFreeTextPosition,
-  reflowAllTexts,
-  getStickerControlGeometry
-} from "./state.js?v=20261209-sticker-direct-transform-1";
+  reflowAllTexts
+} from "./state.js?v=20261209-gradient-stops-1";
 
-import { handleFile } from "./file-validation.js?v=20261209-sticker-direct-transform-1";
+import { handleFile } from "./file-validation.js?v=20261209-gradient-stops-1";
 
 import {
   createTemplate,
@@ -20,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261209-sticker-direct-transform-1";
+} from "./template.js?v=20261209-gradient-stops-1";
 
 import {
   getCustomStickers,
@@ -280,7 +279,6 @@ document.querySelectorAll(".tool-btn").forEach(button => {
 
     activeTool = tool;
     state.imageEditing = tool === "image";
-    state.stickerEditing = tool === "sticker";
 
     document.querySelectorAll(".tool-btn").forEach(btn => {
       const isSelected = btn === button;
@@ -303,7 +301,7 @@ document.querySelectorAll(".tool-btn").forEach(button => {
       canvas.style.cursor = "crosshair";
     } else if (tool === "text") {
       canvas.style.cursor = "text";
-    } else if (tool === "image" || tool === "sticker") {
+    } else if (tool === "image") {
       canvas.style.cursor = "grab";
     } else {
       canvas.style.cursor = "default";
@@ -1404,44 +1402,6 @@ function createImageDrag(interaction, rect, target, x, y, slot = null) {
   };
 }
 
-function getStickerInteraction(sticker, x, y) {
-  const controls = getStickerControlGeometry(sticker);
-  if (!controls) return null;
-  const threshold = Math.max(18, canvas.width * 0.018);
-
-  if (Math.hypot(x - controls.rotationHandle[0], y - controls.rotationHandle[1]) <= threshold) {
-    return { kind: "rotate", controls };
-  }
-
-  for (let index = 0; index < controls.corners.length; index += 1) {
-    const handle = controls.corners[index];
-    if (Math.hypot(x - handle[0], y - handle[1]) <= threshold) {
-      return { kind: "resize", controls };
-    }
-  }
-
-  const local = imageLocalPoint(controls, x, y);
-  if (Math.abs(local.x) <= controls.width / 2 && Math.abs(local.y) <= controls.height / 2) {
-    return { kind: "move", controls };
-  }
-
-  return null;
-}
-
-function createStickerTransformDrag(interaction, sticker, x, y) {
-  const controls = interaction.controls;
-  return {
-    type: "stickerTransform",
-    kind: interaction.kind,
-    target: sticker,
-    rect: controls,
-    startAngle: Math.atan2(y - controls.centerY, x - controls.centerX),
-    startRotation: Number(sticker.rotation) || 0,
-    startSize: Number(sticker.size) || 120,
-    startDistance: Math.max(1, Math.hypot(x - controls.centerX, y - controls.centerY))
-  };
-}
-
 canvas.addEventListener("pointerdown", event => {
   if (event.button !== 0) return;
 
@@ -1508,31 +1468,18 @@ canvas.addEventListener("pointerdown", event => {
     return;
   }
 
-  // 스티커 도구: 선택된 스티커의 손잡이로 캔버스에서 바로 크기·회전 조절
+  // 스티커 도구
   if (activeTool === "sticker") {
-    const px = point.x * canvas.width / 100;
-    const py = point.y * canvas.height / 100;
-    const selectedSticker = state.stickers.find(item => item.id === state.selectedStickerId);
-
-    if (selectedSticker) {
-      const selectedInteraction = getStickerInteraction(selectedSticker, px, py);
-      if (selectedInteraction && selectedInteraction.kind !== "move") {
-        remember();
-        drag = createStickerTransformDrag(selectedInteraction, selectedSticker, px, py);
-        canvas.setPointerCapture(event.pointerId);
-        canvas.style.cursor = selectedInteraction.kind === "rotate" ? "crosshair" : "nwse-resize";
-        render();
-        return;
-      }
-    }
-
     const sticker = pickSticker(point.x, point.y);
+
     if (sticker) {
       remember();
+
       state.selectedStickerId = sticker.id;
-      state.stickerEditing = true;
+
       $("stickerSize").value = String(sticker.size);
-      $("stickerRotation").value = String(sticker.rotation || 0);
+      $("stickerRotation").value =
+        String(sticker.rotation || 0);
       $("speechStyleControls").hidden = sticker.kind !== "speech";
       if (sticker.kind === "speech") {
         $("speechShape").value = sticker.speechShape || "rounded";
@@ -1540,21 +1487,14 @@ canvas.addEventListener("pointerdown", event => {
         $("speechOutline").checked = sticker.speechOutline === true;
       }
 
-      const interaction = getStickerInteraction(sticker, px, py);
-      if (interaction?.kind === "move") {
-        drag = {
-          type: "sticker",
-          target: sticker,
-          offsetX: point.x - sticker.x,
-          offsetY: point.y - sticker.y
-        };
-        canvas.setPointerCapture(event.pointerId);
-        canvas.style.cursor = "grabbing";
-      } else {
-        drag = null;
-        canvas.style.cursor = "grab";
-      }
-      render();
+      drag = {
+        type: "sticker",
+        target: sticker,
+        offsetX: point.x - sticker.x,
+        offsetY: point.y - sticker.y
+      };
+
+      canvas.setPointerCapture(event.pointerId);
     } else {
       addSticker(point.x, point.y);
     }
@@ -1670,19 +1610,6 @@ canvas.addEventListener("pointermove", event => {
   } else if (drag.type === "sticker") {
     drag.target.x = point.x - drag.offsetX;
     drag.target.y = point.y - drag.offsetY;
-  } else if (drag.type === "stickerTransform") {
-    const px = point.x * canvas.width / 100;
-    const py = point.y * canvas.height / 100;
-    if (drag.kind === "resize") {
-      const distance = Math.hypot(px - drag.rect.centerX, py - drag.rect.centerY);
-      drag.target.size = Math.round(Math.max(40, Math.min(300, drag.startSize * distance / drag.startDistance)));
-      $("stickerSize").value = String(drag.target.size);
-    } else if (drag.kind === "rotate") {
-      const angle = Math.atan2(py - drag.rect.centerY, px - drag.rect.centerX);
-      const delta = (angle - drag.startAngle) * 180 / Math.PI;
-      drag.target.rotation = ((drag.startRotation + delta + 180) % 360 + 360) % 360 - 180;
-      $("stickerRotation").value = String(Math.round(drag.target.rotation));
-    }
   } else if (drag.type === "imageTransform") {
     const px = point.x * canvas.width / 100;
     const py = point.y * canvas.height / 100;
@@ -1737,11 +1664,11 @@ function stopDrag(event, commitStroke = false) {
       drag.target.shape = recognizeShape(drag.target);
     }
     render();
-  } else if (drag?.type === "imageTransform" || drag?.type === "stickerTransform") {
+  } else if (drag?.type === "imageTransform") {
     render();
   }
   drag = null;
-  canvas.style.cursor = activeTool === "image" || activeTool === "sticker" ? "grab" : "default";
+  canvas.style.cursor = activeTool === "image" ? "grab" : "default";
 }
 
 canvas.addEventListener("pointerup", event => stopDrag(event, true));
