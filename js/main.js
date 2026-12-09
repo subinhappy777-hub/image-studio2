@@ -22,14 +22,11 @@ import {
 } from "./template.js?v=20261209-gradient-stops-1";
 
 import {
-  getCustomStickers,
-  addCustomSticker,
-  deleteCustomSticker,
   addCustomFont,
   restoreCustomFonts
 } from "./assets-library.js";
 
-import { BUILTIN_STICKERS } from "./sticker-assets.js";
+import { BUILTIN_STICKERS } from "./sticker-assets.js?v=20261209-only-emoji-speech-stickers-1";
 
 // ======================================
 // 1. 기본 설정
@@ -533,13 +530,8 @@ function renderStickerPanel() {
   grid.innerHTML = "";
 
   const categories = [
-    { key: "animal", title: "동물 귀/수염" },
-    { key: "crown", title: "👑 왕관" },
-    { key: "glasses", title: "👓 안경" },
-    { key: "sunglasses", title: "😎 선글라스" },
     { key: "speech", title: "💬 유행어 말풍선" },
-    { key: "emoji", title: "기본 이모지" },
-    { key: "custom", title: "🎨 내 스티커" }
+    { key: "emoji", title: "기본 이모지" }
   ];
 
   categories.forEach(cat => {
@@ -552,12 +544,7 @@ function renderStickerPanel() {
     const container = document.createElement("div");
 
     container.className = "sticker-grid";
-
-    let items = BUILTIN_STICKERS[cat.key] || [];
-
-    if (cat.key === "custom") {
-      items = getCustomStickers();
-    }
+    const items = BUILTIN_STICKERS[cat.key] || [];
 
     items.forEach(item => {
       // 스티커와 삭제 버튼을 담는 별도 영역
@@ -626,35 +613,6 @@ function renderStickerPanel() {
       });
 
       wrapper.appendChild(btn);
-
-      // 커스텀 스티커 삭제 버튼
-      if (cat.key === "custom") {
-        const delBtn = document.createElement("button");
-
-        delBtn.type = "button";
-        delBtn.className = "custom-sticker-delete";
-
-        delBtn.textContent = "✕";
-        delBtn.title = "이 스티커 삭제";
-        delBtn.setAttribute("aria-label", `${item.name} 스티커 삭제`);
-
-        delBtn.addEventListener("click", e => {
-          e.stopPropagation();
-
-          if (
-            confirm(`"${item.name}" 스티커를 삭제하시겠습니까?`)
-          ) {
-            deleteCustomSticker(item.id);
-
-            renderStickerPanel();
-
-            setStatus("커스텀 스티커가 삭제되었습니다.");
-          }
-        });
-
-        wrapper.appendChild(delBtn);
-      }
-
       container.appendChild(wrapper);
     });
 
@@ -1259,26 +1217,6 @@ fileInput?.addEventListener("change", async e => {
   } finally {
     e.target.value = "";
   }
-});
-
-// ======================================
-// 13. 커스텀 스티커/폰트 추가
-// ======================================
-
-$("customStickerInput")?.addEventListener("change", async e => {
-  const file = e.target.files?.[0];
-
-  if (file) {
-    try {
-      await addCustomSticker(file);
-      renderStickerPanel();
-      setStatus("커스텀 스티커가 추가되었습니다.");
-    } catch (err) {
-      setStatus(err.message, true);
-    }
-  }
-
-  e.target.value = "";
 });
 
 // ======================================
