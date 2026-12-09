@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261209-shared-image-state-1";
+} from "./state.js?v=20261209-gradient-stops-1";
 
-import { handleFile } from "./file-validation.js?v=20261209-shared-image-state-3";
+import { handleFile } from "./file-validation.js?v=20261209-gradient-stops-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261209-shared-image-state-3";
+} from "./template.js?v=20261209-gradient-stops-1";
 
 import {
   getCustomStickers,
@@ -126,6 +126,9 @@ let selectedSplitSlotIndex = null;
 
 const history = [];
 const HISTORY_LIMIT = 30;
+let gradientStops = null;
+let selectedGradientStopId = null;
+let draggingGradientStopId = null;
 
 // ======================================
 // 2. 편집 기록 저장 (Undo)
@@ -1035,12 +1038,10 @@ function updateFrameControls() {
 function updateGradientControls() {
   const isGradient = $("brushColorMode").value === "gradient";
   $("gradientControls").hidden = !isGradient;
-  $("gradientEndColorControls").hidden =
-    !isGradient || $("singleColorGradient").checked;
+  if (isGradient) ensureGradientStops();
 }
 
 $("brushColorMode").addEventListener("change", updateGradientControls);
-$("singleColorGradient").addEventListener("change", updateGradientControls);
 
 function lightenGradientColor(color, amount = 0.58) {
   const hex = String(color || "#000000").replace("#", "");
@@ -1049,10 +1050,160 @@ function lightenGradientColor(color, amount = 0.58) {
     .map(channel => Math.round(channel + (255 - channel) * amount).toString(16).padStart(2, "0"))
     .join("");
 }
+
+function ensureGradientStops() {
+  if (!gradientStops) {
+    const start = $("brushColor").value;
+    gradientStops = [
+      { id: crypto.randomUUID(), position: 0, color: start },
+      { id: crypto.randomUUID(), position: 100, color: lightenGradientColor(start) }
+    ];
+    selectedGradientStopId = gradientStops[0].id;
+  }
+  renderGradientEditor();
+  return gradientStops;
+}
+
+function sortedGradientStops() {
+  return ensureGradientStops().slice().sort((a, b) => a.position - b.position);
+}
+
+function interpolateGradientColor(position) {
+  const stops = sortedGradientStops();
+  const rightIndex = stops.findIndex(stop => stop.position >= position);
+  if (rightIndex <= 0) return stops[Math.max(0, rightIndex)].color;
+  const left = stops[rightIndex - 1];
+  const right = stops[rightIndex];
+  const range = Math.max(1, right.position - left.position);
+  const amount = (position - left.position) / range;
+  const parse = color => [0, 2, 4].map(index => parseInt(color.slice(index + 1, index + 3), 16) || 0);
+  const leftRgb = parse(left.color);
+  const rightRgb = parse(right.color);
+  return "#" + leftRgb.map((value, index) =>
+    Math.round(value + (rightRgb[index] - value) * amount).toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function renderGradientEditor() {
+  const bar = $("gradientBar");
+  if (!bar || !gradientStops) return;
+  const stops = gradientStops.slice().sort((a, b) => a.position - b.position);
+  bar.style.background = `linear-gradient(90deg, ${stops.map(stop => `${stop.color} ${stop.position}%`).join(", ")})`;
+  bar.innerHTML = stops.map((stop, index) => {
+    const selected = stop.id === selectedGradientStopId;
+    return `<button class="gradient-stop${selected ? " is-selected" : ""}" type="button" data-stop-id="${stop.id}" aria-label="색상 지점 ${index + 1}, ${stop.position}%" aria-pressed="${selected}" style="left:${stop.position}%;--stop-color:${stop.color}"></button>`;
+  }).join("");
+
+  const selected = stops.find(stop => stop.id === selectedGradientStopId) || stops[0];
+  if (selected) {
+    selectedGradientStopId = selected.id;
+    $("gradientStopColor").value = selected.color;
+  }
+  $("removeGradientStopBtn").disabled = stops.length <= 2;
+  $("addGradientStopBtn").disabled = stops.length >= 8;
+}
+
+function addGradientStop(position = 50) {
+  const stops = sortedGradientStops();
+  if (stops.length >= 8) return;
+  const stop = {
+    id: crypto.randomUUID(),
+    position: Math.max(1, Math.min(99, Math.round(position))),
+    color: interpolateGradientColor(position)
+  };
+  gradientStops.push(stop);
+  selectedGradientStopId = stop.id;
+  renderGradientEditor();
+}
+
+function addGradientStopInLargestGap() {
+  const stops = sortedGradientStops();
+  let left = stops[0];
+  let right = stops[stops.length - 1];
+  let largestGap = -1;
+  for (let index = 0; index < stops.length - 1; index += 1) {
+    const gap = stops[index + 1].position - stops[index].position;
+    if (gap > largestGap) {
+      largestGap = gap;
+      left = stops[index];
+      right = stops[index + 1];
+    }
+  }
+  addGradientStop((left.position + right.position) / 2);
+}
+
+function setGradientStopPosition(stopId, position) {
+  const stop = gradientStops.find(item => item.id === stopId);
+  if (!stop) return;
+  stop.position = Math.max(0, Math.min(100, Math.round(position)));
+  renderGradientEditor();
+}
+
+function gradientPositionFromPointer(event) {
+  const rect = $("gradientBar").getBoundingClientRect();
+  return Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+}
+
+$("gradientBar").addEventListener("pointerdown", event => {
+  const handle = event.target.closest(".gradient-stop");
+  if (handle) {
+    selectedGradientStopId = handle.dataset.stopId;
+    draggingGradientStopId = selectedGradientStopId;
+  } else {
+    const position = gradientPositionFromPointer(event);
+    addGradientStop(position);
+    draggingGradientStopId = selectedGradientStopId;
+  }
+  $("gradientBar").setPointerCapture(event.pointerId);
+  renderGradientEditor();
+  event.preventDefault();
+});
+
+$("gradientBar").addEventListener("pointermove", event => {
+  if (draggingGradientStopId) {
+    setGradientStopPosition(draggingGradientStopId, gradientPositionFromPointer(event));
+  }
+});
+$("gradientBar").addEventListener("pointerup", () => { draggingGradientStopId = null; });
+$("gradientBar").addEventListener("pointercancel", () => { draggingGradientStopId = null; });
+$("gradientBar").addEventListener("keydown", event => {
+  const handle = event.target.closest(".gradient-stop");
+  if (!handle || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  event.preventDefault();
+  selectedGradientStopId = handle.dataset.stopId;
+  const stop = gradientStops.find(item => item.id === selectedGradientStopId);
+  setGradientStopPosition(selectedGradientStopId, stop.position + (event.key === "ArrowRight" ? 1 : -1));
+});
+
+$("gradientStopColor").addEventListener("input", event => {
+  const stop = gradientStops?.find(item => item.id === selectedGradientStopId);
+  if (!stop) return;
+  stop.color = event.target.value;
+  if (stop.position === 0) $("brushColor").value = stop.color;
+  renderGradientEditor();
+});
+
+$("addGradientStopBtn").addEventListener("click", addGradientStopInLargestGap);
+$("removeGradientStopBtn").addEventListener("click", () => {
+  if (gradientStops.length <= 2) return;
+  gradientStops = gradientStops.filter(stop => stop.id !== selectedGradientStopId);
+  selectedGradientStopId = sortedGradientStops()[0].id;
+  renderGradientEditor();
+});
+
+$("brushColor").addEventListener("input", event => {
+  if (!gradientStops) return;
+  const startStop = gradientStops.find(stop => stop.position === 0);
+  if (!startStop) return;
+  startStop.color = event.target.value;
+  renderGradientEditor();
+});
+
 $("gradientAngle").addEventListener("input", e => {
   $("gradientAngleValue").textContent = `${e.target.value}°`;
 });
 
+ensureGradientStops();
 bindUndoStart($("frameColor"));
 $("frameColor").addEventListener("input", e => {
   state.frameColor = e.target.value;
@@ -1260,14 +1411,17 @@ canvas.addEventListener("pointerdown", event => {
   if (activeTool === "draw") {
     remember();
 
-    const strokeColor = $("brushColor").value;
+    const isGradient = $("brushColorMode").value === "gradient";
+    const capturedStops = isGradient
+      ? sortedGradientStops().map(({position, color}) => ({position, color}))
+      : null;
+    const strokeColor = capturedStops?.[0]?.color || $("brushColor").value;
     const stroke = {
       points: [point],
       color: strokeColor,
-      gradient: $("brushColorMode").value === "gradient",
-      colorEnd: $("singleColorGradient").checked
-        ? lightenGradientColor(strokeColor)
-        : $("brushColorEnd").value,
+      gradient: isGradient,
+      gradientStops: capturedStops,
+      colorEnd: capturedStops?.[capturedStops.length - 1]?.color || strokeColor,
       gradientAngle: Number($("gradientAngle").value),
       size: Number($("brushSize").value),
       autoShape: $("autoShapeEnabled").checked,
