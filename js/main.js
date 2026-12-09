@@ -11,7 +11,7 @@ import {
   reflowAllTexts
 } from "./state.js?v=20261209-shared-image-state-1";
 
-import { handleFile } from "./file-validation.js?v=20261208-inline-edit";
+import { handleFile } from "./file-validation.js?v=20261209-shared-image-state-3";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261208-inline-edit";
+} from "./template.js?v=20261209-shared-image-state-3";
 
 import {
   getCustomStickers,
