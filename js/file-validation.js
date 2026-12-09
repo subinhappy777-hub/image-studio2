@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261208-inline-edit";
+} from "./state.js?v=20261209-shared-image-state-1";
 
 // ======================================
 // 1. 파일 형식 확인
