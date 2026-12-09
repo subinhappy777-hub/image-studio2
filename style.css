@@ -1551,3 +1551,26 @@ textarea:focus-visible {
   color: #94a3b8;
   cursor: not-allowed;
 }
+
+.brush-color-editor {
+  display: grid;
+  gap: 10px;
+}
+.brush-color-editor #brushColor[hidden],
+#gradientEditor[hidden] {
+  display: none;
+}
+.gradient-editor {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.gradient-bar {
+  margin: 10px 10px 12px;
+}
+#gradientControls:not([hidden]) {
+  display: grid;
+  gap: 10px;
+}
