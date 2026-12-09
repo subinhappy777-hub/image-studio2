@@ -1430,3 +1430,34 @@ textarea:focus-visible {
   margin-left: auto;
   padding-left: 12px;
 }
+
+
+/* The selected brush control is represented only by its stroke sample */
+.brush-picker-trigger {
+  width: 88px;
+  min-height: 28px;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.brush-picker-trigger:hover {
+  border: 0;
+  border-radius: 5px;
+  background: #f1f5f9;
+}
+.brush-picker-trigger .brush-preview {
+  flex-basis: 82px;
+  width: 82px;
+  height: 24px;
+}
+.brush-picker-trigger .brush-preview svg {
+  width: 80px;
+  height: 24px;
+}
+.brush-picker-chevron {
+  display: none;
+}
