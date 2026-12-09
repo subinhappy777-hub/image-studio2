@@ -8,6 +8,7 @@ export const state = {
   imageRotation: 0,
   imageSelected: false,
   imageEditing: false,
+  stickerEditing: false,
   selectedSplitImageIndex: null,
   aspectRatio: "1:1",
   zoomLevel: 1,
@@ -662,6 +663,112 @@ function drawImage() {
   ctx.translate(rect.centerX, rect.centerY);
   ctx.rotate(rect.rotation * Math.PI / 180);
   ctx.drawImage(state.image, -rect.width / 2, -rect.height / 2, rect.width, rect.height);
+  ctx.restore();
+}
+
+export function getStickerControlGeometry(sticker) {
+  if (!sticker) return null;
+
+  const size = Number(sticker.size) || 120;
+  let width = size;
+  let height = size;
+
+  if (sticker.kind === "image" || sticker.type === "custom" || sticker.type === "image") {
+    const image = getStickerImage(sticker.src);
+    if (image?.complete && image.naturalWidth > 0 && image.naturalHeight > 0) {
+      const ratio = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+      width = image.naturalWidth * ratio;
+      height = image.naturalHeight * ratio;
+    }
+  } else if (sticker.kind === "speech" || sticker.type === "speech") {
+    ctx.save();
+    ctx.font = `bold ${size * 0.2}px sans-serif`;
+    const message = sticker.text || sticker.emoji || "💬";
+    const padding = size * 0.2;
+    width = ctx.measureText(message).width + padding * 2;
+    height = Math.max(size * 0.65, size * 0.5);
+    if ((sticker.speechShape || "rounded") === "circle") {
+      width = height = Math.max(width, height);
+    }
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.font = `${size}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+    width = Math.max(size * 0.65, ctx.measureText(sticker.emoji || "⭐").width);
+    height = size;
+    ctx.restore();
+  }
+
+  const rect = {
+    centerX: (Number(sticker.x) || 0) * canvas.width / 100,
+    centerY: (Number(sticker.y) || 0) * canvas.height / 100,
+    width: Math.max(24, width),
+    height: Math.max(24, height),
+    rotation: Number(sticker.rotation) || 0
+  };
+  const handleOffset = Math.max(26, Math.min(42, Math.min(rect.width, rect.height) * 0.14));
+  const handleRadius = Math.max(7, Math.min(11, canvas.width / 110));
+  const angle = rect.rotation * Math.PI / 180;
+  const clampPoint = ([x, y]) => [
+    Math.max(handleRadius, Math.min(canvas.width - handleRadius, x)),
+    Math.max(handleRadius, Math.min(canvas.height - handleRadius, y))
+  ];
+  const toWorld = (x, y) => clampPoint([
+    rect.centerX + x * Math.cos(angle) - y * Math.sin(angle),
+    rect.centerY + x * Math.sin(angle) + y * Math.cos(angle)
+  ]);
+  const corners = [
+    [-rect.width / 2, -rect.height / 2],
+    [rect.width / 2, -rect.height / 2],
+    [rect.width / 2, rect.height / 2],
+    [-rect.width / 2, rect.height / 2]
+  ].map(([x, y]) => toWorld(x, y));
+
+  return {
+    ...rect,
+    corners,
+    rotationAnchor: toWorld(0, -rect.height / 2),
+    rotationHandle: toWorld(0, -rect.height / 2 - handleOffset),
+    handleRadius,
+    handleOffset
+  };
+}
+
+function drawStickerSelectionControls() {
+  if (!state.stickerEditing || !state.selectedStickerId) return;
+  const sticker = state.stickers.find(item => item.id === state.selectedStickerId);
+  const controls = getStickerControlGeometry(sticker);
+  if (!controls) return;
+
+  const angle = controls.rotation * Math.PI / 180;
+  ctx.save();
+  ctx.translate(controls.centerX, controls.centerY);
+  ctx.rotate(angle);
+  ctx.strokeStyle = "#1681ff";
+  ctx.lineWidth = Math.max(2, canvas.width / 500);
+  ctx.setLineDash([8, 5]);
+  ctx.strokeRect(-controls.width / 2, -controls.height / 2, controls.width, controls.height);
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle = "#1681ff";
+  ctx.lineWidth = Math.max(2, canvas.width / 500);
+  ctx.beginPath();
+  ctx.moveTo(...controls.rotationAnchor);
+  ctx.lineTo(...controls.rotationHandle);
+  ctx.stroke();
+
+  const drawHandle = (point, fill = "#ffffff") => {
+    ctx.beginPath();
+    ctx.arc(point[0], point[1], controls.handleRadius, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = "#1681ff";
+    ctx.lineWidth = Math.max(2, canvas.width / 500);
+    ctx.stroke();
+  };
+  controls.corners.forEach(point => drawHandle(point));
+  drawHandle(controls.rotationHandle, "#1681ff");
   ctx.restore();
 }
 
@@ -1461,5 +1568,8 @@ export function render(options = {}) {
   drawStickers();
   drawTexts();
   drawFrame();
-  if (options.showControls !== false) drawImageSelectionControls();
+  if (options.showControls !== false) {
+    drawImageSelectionControls();
+    drawStickerSelectionControls();
+  }
 }
