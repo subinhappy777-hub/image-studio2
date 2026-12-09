@@ -1476,3 +1476,78 @@ textarea:focus-visible {
   display: grid;
   gap: 10px;
 }
+
+.gradient-editor {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #dbe3f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.gradient-bar {
+  position: relative;
+  height: 22px;
+  margin: 13px 10px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 5px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.gradient-stop {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 15px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--stop-color, #fff);
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 35%);
+  transform: translate(-50%, -50%);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.gradient-stop::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 16px;
+  margin: auto;
+  border-radius: 2px;
+  background: var(--stop-color, #64748b);
+}
+.gradient-stop.is-selected {
+  z-index: 2;
+  outline: 2px solid #3157bd;
+  outline-offset: 2px;
+}
+.gradient-stop-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gradient-stop-color input {
+  width: 54px;
+  height: 34px;
+  padding: 2px;
+}
+.gradient-stop-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gradient-stop-actions button {
+  padding: 8px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #3157bd;
+  font-size: 12px;
+}
+.gradient-stop-actions button:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
