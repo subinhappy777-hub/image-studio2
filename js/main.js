@@ -308,6 +308,7 @@ document.querySelectorAll(".tool-btn").forEach(button => {
     }
 
     if (typeof splitOverlay !== "undefined") syncSplitLayoutUI();
+    syncGradientDirectionOverlay();
     render();
 
     setStatus(
@@ -1041,6 +1042,7 @@ function updateGradientControls() {
   $("gradientEditor").hidden = !isGradient;
   $("gradientControls").hidden = !isGradient;
   if (isGradient) ensureGradientStops();
+  syncGradientDirectionOverlay();
 }
 
 $("brushColorMode").addEventListener("change", updateGradientControls);
@@ -1201,8 +1203,76 @@ $("brushColor").addEventListener("input", event => {
   renderGradientEditor();
 });
 
+function syncGradientDirectionOverlay() {
+  const overlay = $("gradientDirectionOverlay");
+  if (!overlay) return;
+  const enabled = activeTool === "draw" && $("brushColorMode").value === "gradient";
+  overlay.hidden = !enabled;
+  if (!enabled) return;
+
+  const angle = Number($("gradientAngle").value) || 0;
+  const radians = angle * Math.PI / 180;
+  const canvasRect = canvas.getBoundingClientRect();
+  const overlayRect = overlay.getBoundingClientRect();
+  if (!canvasRect.width || !canvasRect.height || !overlayRect.width || !overlayRect.height) return;
+
+  const centerX = canvasRect.left + canvasRect.width / 2 - overlayRect.left;
+  const centerY = canvasRect.top + canvasRect.height / 2 - overlayRect.top;
+  const length = Math.min(canvasRect.width, canvasRect.height) * 0.34;
+  const endX = centerX + Math.cos(radians) * length;
+  const endY = centerY + Math.sin(radians) * length;
+  const guide = $("gradientDirectionGuide");
+  const handle = $("gradientDirectionHandle");
+  guide.style.left = `${centerX - length}px`;
+  guide.style.top = `${centerY}px`;
+  guide.style.width = `${length * 2}px`;
+  guide.style.transform = `translateY(-50%) rotate(${angle}deg)`;
+  handle.style.left = `${endX}px`;
+  handle.style.top = `${endY}px`;
+  $("gradientDirectionValue").textContent = `방향 ${angle}°`;
+  const gradient = $("gradientBar").style.backgroundImage;
+  if (gradient) guide.style.backgroundImage = gradient;
+}
+
+function setGradientAngleFromPointer(event) {
+  const rect = canvas.getBoundingClientRect();
+  const dx = event.clientX - (rect.left + rect.width / 2);
+  const dy = event.clientY - (rect.top + rect.height / 2);
+  const angle = (Math.round(Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360;
+  $("gradientAngle").value = String(angle);
+  $("gradientAngle").dispatchEvent(new Event("input", {bubbles: true}));
+}
+
+const gradientDirectionHandle = $("gradientDirectionHandle");
+let draggingGradientDirection = false;
+gradientDirectionHandle?.addEventListener("pointerdown", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  draggingGradientDirection = true;
+  gradientDirectionHandle.setPointerCapture(event.pointerId);
+  setGradientAngleFromPointer(event);
+});
+gradientDirectionHandle?.addEventListener("pointermove", event => {
+  if (draggingGradientDirection) setGradientAngleFromPointer(event);
+});
+const stopGradientDirectionDrag = () => { draggingGradientDirection = false; };
+gradientDirectionHandle?.addEventListener("pointerup", stopGradientDirectionDrag);
+gradientDirectionHandle?.addEventListener("pointercancel", stopGradientDirectionDrag);
+gradientDirectionHandle?.addEventListener("lostpointercapture", stopGradientDirectionDrag);
+gradientDirectionHandle?.addEventListener("keydown", event => {
+  const step = event.shiftKey ? 10 : 1;
+  const current = Number($("gradientAngle").value) || 0;
+  const delta = event.key === "ArrowRight" || event.key === "ArrowUp" ? step
+    : event.key === "ArrowLeft" || event.key === "ArrowDown" ? -step : 0;
+  if (!delta) return;
+  event.preventDefault();
+  $("gradientAngle").value = String((current + delta + 360) % 360);
+  $("gradientAngle").dispatchEvent(new Event("input", {bubbles: true}));
+});
+
 $("gradientAngle").addEventListener("input", e => {
   $("gradientAngleValue").textContent = `${e.target.value}°`;
+  syncGradientDirectionOverlay();
 });
 
 ensureGradientStops();
@@ -2118,5 +2188,9 @@ renderStickerPanel();
 restoreCustomFonts();
 
 window.addEventListener("resize", updateCanvasSize);
+window.addEventListener("resize", syncGradientDirectionOverlay);
+if ("ResizeObserver" in window) {
+  new ResizeObserver(syncGradientDirectionOverlay).observe($("canvasContainer"));
+}
 
 updateCanvasSize();
