@@ -823,7 +823,10 @@ function drawGlitterStroke(stroke) {
     bottom: -Infinity
   });
 
-  const gradientEnabled = Boolean(stroke.gradient && stroke.colorEnd);
+  const gradientStops = Array.isArray(stroke.gradientStops) && stroke.gradientStops.length >= 2
+    ? stroke.gradientStops.slice().sort((a, b) => a.position - b.position)
+    : [{position: 0, color: stroke.color}, {position: 100, color: stroke.colorEnd}];
+  const gradientEnabled = Boolean(stroke.gradient && gradientStops.length >= 2);
   const angle = (Number(stroke.gradientAngle) || 0) * Math.PI / 180;
   const axisX = Math.cos(angle);
   const axisY = Math.sin(angle);
@@ -842,16 +845,27 @@ function drawGlitterStroke(stroke) {
     if (hex.length === 3) hex = hex.split("").map(char => char + char).join("");
     return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) || 0);
   };
-  const startRgb = parseHex(stroke.color);
-  const endRgb = parseHex(stroke.colorEnd);
   const colorAt = (x, y) => {
     if (!gradientEnabled) return null;
     const amount = Math.max(0, Math.min(
       1,
       (x * axisX + y * axisY - projectionMin) / projectionRange
-    ));
-    const rgb = startRgb.map((value, index) =>
-      Math.round(value + (endRgb[index] - value) * amount)
+    )) * 100;
+    let left = gradientStops[0];
+    let right = gradientStops[gradientStops.length - 1];
+    for (let index = 0; index < gradientStops.length - 1; index += 1) {
+      if (amount <= gradientStops[index + 1].position) {
+        left = gradientStops[index];
+        right = gradientStops[index + 1];
+        break;
+      }
+    }
+    const range = Math.max(0.01, right.position - left.position);
+    const ratio = Math.max(0, Math.min(1, (amount - left.position) / range));
+    const leftRgb = parseHex(left.color);
+    const rightRgb = parseHex(right.color);
+    const rgb = leftRgb.map((value, index) =>
+      Math.round(value + (rightRgb[index] - value) * ratio)
     );
     return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
   };
@@ -872,8 +886,10 @@ function drawGlitterStroke(stroke) {
       centerX + offsetX,
       centerY + offsetY
     );
-    glitterGradient.addColorStop(0, stroke.color);
-    glitterGradient.addColorStop(1, stroke.colorEnd);
+    gradientStops.forEach(stop => glitterGradient.addColorStop(
+      Math.max(0, Math.min(1, stop.position / 100)),
+      stop.color
+    ));
   }
 
   ctx.save();
@@ -1026,7 +1042,7 @@ function drawStrokes() {
     ctx.lineWidth = stroke.size;
 
     let strokeStyle = stroke.color;
-    if (stroke.gradient && stroke.colorEnd) {
+    if (stroke.gradient && (Array.isArray(stroke.gradientStops) ? stroke.gradientStops.length >= 2 : stroke.colorEnd)) {
       const points = stroke.points.map(point => ({
         x: point.x * canvas.width / 100,
         y: point.y * canvas.height / 100
@@ -1057,8 +1073,13 @@ function drawStrokes() {
         centerX + offsetX,
         centerY + offsetY
       );
-      gradient.addColorStop(0, stroke.color);
-      gradient.addColorStop(1, stroke.colorEnd);
+      const stops = Array.isArray(stroke.gradientStops) && stroke.gradientStops.length >= 2
+        ? stroke.gradientStops.slice().sort((a, b) => a.position - b.position)
+        : [{position: 0, color: stroke.color}, {position: 100, color: stroke.colorEnd}];
+      stops.forEach(stop => gradient.addColorStop(
+        Math.max(0, Math.min(1, stop.position / 100)),
+        stop.color
+      ));
       strokeStyle = gradient;
     }
 
