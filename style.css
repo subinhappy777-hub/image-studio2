@@ -1421,3 +1421,12 @@ textarea:focus-visible {
 .brush-picker-option {
   justify-content: center;
 }
+
+.brush-picker-trigger {
+  justify-content: space-between;
+}
+.brush-picker-chevron {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 12px;
+}
