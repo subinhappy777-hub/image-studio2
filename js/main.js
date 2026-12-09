@@ -1033,10 +1033,22 @@ function updateFrameControls() {
 }
 
 function updateGradientControls() {
-  $("gradientControls").hidden = $("brushColorMode").value !== "gradient";
+  const isGradient = $("brushColorMode").value === "gradient";
+  $("gradientControls").hidden = !isGradient;
+  $("gradientEndColorControls").hidden =
+    !isGradient || $("singleColorGradient").checked;
 }
 
 $("brushColorMode").addEventListener("change", updateGradientControls);
+$("singleColorGradient").addEventListener("change", updateGradientControls);
+
+function lightenGradientColor(color, amount = 0.58) {
+  const hex = String(color || "#000000").replace("#", "");
+  const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) || 0);
+  return "#" + channels
+    .map(channel => Math.round(channel + (255 - channel) * amount).toString(16).padStart(2, "0"))
+    .join("");
+}
 $("gradientAngle").addEventListener("input", e => {
   $("gradientAngleValue").textContent = `${e.target.value}°`;
 });
@@ -1248,11 +1260,14 @@ canvas.addEventListener("pointerdown", event => {
   if (activeTool === "draw") {
     remember();
 
+    const strokeColor = $("brushColor").value;
     const stroke = {
       points: [point],
-      color: $("brushColor").value,
+      color: strokeColor,
       gradient: $("brushColorMode").value === "gradient",
-      colorEnd: $("brushColorEnd").value,
+      colorEnd: $("singleColorGradient").checked
+        ? lightenGradientColor(strokeColor)
+        : $("brushColorEnd").value,
       gradientAngle: Number($("gradientAngle").value),
       size: Number($("brushSize").value),
       autoShape: $("autoShapeEnabled").checked,
