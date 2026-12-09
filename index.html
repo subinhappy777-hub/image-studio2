@@ -188,8 +188,7 @@
             <option value="gradient">그라데이션</option>
           </select>
           <div id="gradientControls" hidden>
-            <label for="gradientAngle">방향 <output id="gradientAngleValue">0°</output></label>
-            <input id="gradientAngle" type="range" min="0" max="360" value="0">
+            <input id="gradientAngle" type="range" min="0" max="360" value="0" hidden aria-hidden="true" tabindex="-1">
           </div>
 
           <label for="brushSize">펜 굵기</label>
