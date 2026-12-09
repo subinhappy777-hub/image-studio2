@@ -1461,3 +1461,8 @@ textarea:focus-visible {
 .brush-picker-chevron {
   display: none;
 }
+
+.brush-picker-menu {
+  top: auto;
+  bottom: calc(100% + 5px);
+}
