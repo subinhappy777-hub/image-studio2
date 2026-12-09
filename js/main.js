@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261209-gradient-stops-1";
+} from "./state.js?v=20261209-image-axis-scale-2";
 
-import { handleFile } from "./file-validation.js?v=20261209-gradient-stops-1";
+import { handleFile } from "./file-validation.js?v=20261209-image-axis-scale-2";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261209-gradient-stops-1";
+} from "./template.js?v=20261209-image-axis-scale-2";
 
 import {
   addCustomFont,
@@ -1290,11 +1290,12 @@ function getImageRect(image, transform, slot = null) {
   if (!image) return null;
   const baseWidth = slot?.width ?? canvas.width;
   const baseHeight = slot?.height ?? canvas.height;
-  const fit = slot
-    ? Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight) * (transform.scale ?? 1)
+  const fitBase = slot
+    ? Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight)
     : (state.imageFit === "contain"
         ? Math.min(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight)
-        : Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight)) * state.imageScale;
+        : Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight));
+  const fit = fitBase * (transform.scale ?? state.imageScale ?? 1);
   return {
     centerX: slot ? slot.x + slot.width * (transform.x ?? 50) / 100 : canvas.width * state.imageX / 100,
     centerY: slot ? slot.y + slot.height * (transform.y ?? 50) / 100 : canvas.height * state.imageY / 100,

@@ -608,11 +608,12 @@ function getImageDisplayGeometry(image, target, splitSlot = null) {
   if (!image) return null;
   const baseWidth = splitSlot?.width ?? canvas.width;
   const baseHeight = splitSlot?.height ?? canvas.height;
-  const fit = splitSlot
-    ? Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight) * (target.scale ?? 1)
+  const fitBase = splitSlot
+    ? Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight)
     : (state.imageFit === "contain"
         ? Math.min(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight)
-        : Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight)) * state.imageScale;
+        : Math.max(baseWidth / image.naturalWidth, baseHeight / image.naturalHeight));
+  const fit = fitBase * (target.scale ?? state.imageScale ?? 1);
   const width = image.naturalWidth * fit * (target.scaleX ?? 1);
   const height = image.naturalHeight * fit * (target.scaleY ?? 1);
   const centerX = splitSlot
@@ -650,6 +651,7 @@ function drawImage() {
 
   if (!state.image) return;
   const rect = getImageDisplayGeometry(state.image, {
+    scale: state.imageScale,
     scaleX: state.imageScaleX,
     scaleY: state.imageScaleY,
     rotation: state.imageRotation

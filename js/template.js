@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261209-gradient-stops-1";
+} from "./state.js?v=20261209-image-axis-scale-2";
 
 // ======================================
 // 1. 저장소 설정

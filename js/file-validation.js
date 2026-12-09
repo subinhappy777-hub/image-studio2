@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261209-gradient-stops-1";
+} from "./state.js?v=20261209-image-axis-scale-2";
 
 // ======================================
 // 1. 파일 형식 확인
