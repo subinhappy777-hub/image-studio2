@@ -259,13 +259,9 @@
 
           <hr style="margin: 12px 0; border: 0; border-top: 1px solid #ddd;">
 
-          <!-- 스티커 크기 -->
-          <label for="stickerSize">스티커 크기</label>
-          <input id="stickerSize" type="range" min="40" max="300" value="120">
-
-          <!-- 스티커 회전 기능 -->
-          <label for="stickerRotation">스티커 회전 (선택된 스티커)</label>
-          <input id="stickerRotation" type="range" min="-180" max="180" value="0">
+          <!-- 캔버스 조절 기능에서 내부적으로 동기화하는 값 (사이드바에는 표시하지 않음) -->
+          <input id="stickerSize" type="range" min="40" max="300" value="120" hidden aria-hidden="true" tabindex="-1">
+          <input id="stickerRotation" type="range" min="-180" max="180" value="0" hidden aria-hidden="true" tabindex="-1">
 
           <!-- 스티커 삭제 -->
           <button id="deleteStickerBtn" class="secondary" type="button" style="margin-top:10px;">선택한 스티커 삭제</button>
