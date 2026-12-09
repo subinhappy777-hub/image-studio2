@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261209-shared-image-state-1";
+} from "./state.js?v=20261209-gradient-stops-1";
 
 // ======================================
 // 1. 파일 형식 확인
