@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>짤·카드 스튜디오</title>
-  <link rel="stylesheet" href="./style.css?v=20261209-brush-line-centered-1">
+  <link rel="stylesheet" href="./style.css?v=20261209-single-color-gradient-1">
   <!-- 다운로드 폰트 추가 (구글 폰트) -->
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Gothic:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -170,8 +170,14 @@
             <option value="gradient">그라데이션</option>
           </select>
           <div id="gradientControls" hidden>
-            <label for="brushColorEnd">그라데이션 끝 색상</label>
-            <input id="brushColorEnd" type="color" value="#ec4899">
+            <label class="shape-toggle" for="singleColorGradient">
+              <input id="singleColorGradient" type="checkbox" checked>
+              <span>선택한 한 색으로 그라데이션</span>
+            </label>
+            <div id="gradientEndColorControls" hidden>
+              <label for="brushColorEnd">그라데이션 끝 색상</label>
+              <input id="brushColorEnd" type="color" value="#ec4899">
+            </div>
             <label for="gradientAngle">방향 <output id="gradientAngleValue">0°</output></label>
             <input id="gradientAngle" type="range" min="0" max="360" value="0">
           </div>
@@ -417,7 +423,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261209-brush-shape-preview-1"></script>
+  <script type="module" src="./js/main.js?v=20261209-single-color-gradient-1"></script>
 
 </body>
 
