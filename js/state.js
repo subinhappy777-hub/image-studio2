@@ -806,30 +806,61 @@ function drawGlitterStroke(stroke) {
   const width = canvas.width;
   const height = canvas.height;
   const size = Math.max(2, Number(stroke.size) || 6);
+  const pixelPoints = points.map(point => ({
+    x: point.x * width / 100,
+    y: point.y * height / 100
+  }));
 
+  let glitterGradient = null;
+  if (stroke.gradient && stroke.colorEnd) {
+    const bounds = pixelPoints.reduce((box, point) => ({
+      left: Math.min(box.left, point.x),
+      right: Math.max(box.right, point.x),
+      top: Math.min(box.top, point.y),
+      bottom: Math.max(box.bottom, point.y)
+    }), {
+      left: Infinity,
+      right: -Infinity,
+      top: Infinity,
+      bottom: -Infinity
+    });
+    const centerX = (bounds.left + bounds.right) / 2;
+    const centerY = (bounds.top + bounds.bottom) / 2;
+    const radius = Math.max(
+      1,
+      Math.hypot(bounds.right - bounds.left, bounds.bottom - bounds.top) / 2
+    );
+    const angle = (Number(stroke.gradientAngle) || 0) * Math.PI / 180;
+    const offsetX = Math.cos(angle) * radius;
+    const offsetY = Math.sin(angle) * radius;
+    glitterGradient = ctx.createLinearGradient(
+      centerX - offsetX,
+      centerY - offsetY,
+      centerX + offsetX,
+      centerY + offsetY
+    );
+    glitterGradient.addColorStop(0, stroke.color);
+    glitterGradient.addColorStop(1, stroke.colorEnd);
+  }
+
+  const strokeColor = glitterGradient || stroke.color;
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = stroke.color;
+  ctx.strokeStyle = strokeColor;
   ctx.lineWidth = size * 0.65;
   ctx.shadowColor = stroke.color;
   ctx.shadowBlur = size * 2;
   ctx.beginPath();
 
-  points.forEach((point, index) => {
-    const x = point.x * width / 100;
-    const y = point.y * height / 100;
-
-    if (index === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
+  pixelPoints.forEach((point, index) => {
+    if (index === 0) ctx.moveTo(point.x, point.y);
+    else ctx.lineTo(point.x, point.y);
   });
 
-  if (points.length === 1) {
-    const p = points[0];
-    ctx.lineTo(
-      p.x * width / 100 + 0.01,
-      p.y * height / 100 + 0.01
-    );
+  if (pixelPoints.length === 1) {
+    const point = pixelPoints[0];
+    ctx.lineTo(point.x + 0.01, point.y + 0.01);
   }
 
   ctx.stroke();
@@ -842,8 +873,9 @@ function drawGlitterStroke(stroke) {
     const sx = x + Math.cos(angle) * distance;
     const sy = y + Math.sin(angle) * distance;
 
-    ctx.fillStyle =
-      glitterRandom(seed + 3) > 0.5 ? "#ffffff" : "#fff5b8";
+    ctx.fillStyle = glitterGradient
+      ? glitterGradient
+      : glitterRandom(seed + 3) > 0.5 ? "#ffffff" : "#fff5b8";
 
     ctx.beginPath();
     ctx.arc(sx, sy, radius, 0, Math.PI * 2);
@@ -869,12 +901,7 @@ function drawGlitterStroke(stroke) {
   const spacing = Math.max(4, size * 0.7);
   let particleIndex = 0;
 
-  for (const point of points) {
-    const current = {
-      x: point.x * width / 100,
-      y: point.y * height / 100
-    };
-
+  for (const current of pixelPoints) {
     if (!previous) {
       previous = current;
       drawSparkle(
@@ -914,7 +941,6 @@ function drawGlitterStroke(stroke) {
 
   ctx.restore();
 }
-
 function drawStrokes() {
   for (const stroke of state.drawings) {
     if (!stroke.points || stroke.points.length === 0) continue;
