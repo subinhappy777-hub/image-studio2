@@ -1229,7 +1229,10 @@ function syncGradientDirectionOverlay() {
   guide.style.transform = `translateY(-50%) rotate(${angle}deg)`;
   handle.style.left = `${endX}px`;
   handle.style.top = `${endY}px`;
-  $("gradientDirectionValue").textContent = `방향 ${angle}°`;
+  const valueLabel = $("gradientDirectionValue");
+  valueLabel.style.left = `${endX}px`;
+  valueLabel.style.top = `${endY}px`;
+  valueLabel.textContent = `방향 ${angle}°`;
   const gradient = $("gradientBar").style.backgroundImage;
   if (gradient) guide.style.backgroundImage = gradient;
 }
