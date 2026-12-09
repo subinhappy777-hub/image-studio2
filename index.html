@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>짤·카드 스튜디오</title>
-  <link rel="stylesheet" href="./style.css?v=20261209-single-color-gradient-1">
+  <link rel="stylesheet" href="./style.css?v=20261209-gradient-stops-1">
   <!-- 다운로드 폰트 추가 (구글 폰트) -->
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Gothic:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -170,13 +170,17 @@
             <option value="gradient">그라데이션</option>
           </select>
           <div id="gradientControls" hidden>
-            <label class="shape-toggle" for="singleColorGradient">
-              <input id="singleColorGradient" type="checkbox" checked>
-              <span>선택한 한 색으로 그라데이션</span>
-            </label>
-            <div id="gradientEndColorControls" hidden>
-              <label for="brushColorEnd">그라데이션 끝 색상</label>
-              <input id="brushColorEnd" type="color" value="#ec4899">
+            <label>그라데이션 색상</label>
+            <div class="gradient-editor">
+              <div id="gradientBar" class="gradient-bar" role="group" aria-label="그라데이션 색상 지점"></div>
+              <label class="gradient-stop-color" for="gradientStopColor">
+                <span>선택 지점 색상</span>
+                <input id="gradientStopColor" type="color" value="#ffda67">
+              </label>
+              <div class="gradient-stop-actions">
+                <button id="addGradientStopBtn" type="button">색상 지점 추가</button>
+                <button id="removeGradientStopBtn" type="button">선택 지점 삭제</button>
+              </div>
             </div>
             <label for="gradientAngle">방향 <output id="gradientAngleValue">0°</output></label>
             <input id="gradientAngle" type="range" min="0" max="360" value="0">
@@ -423,7 +427,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261209-single-color-gradient-1"></script>
+  <script type="module" src="./js/main.js?v=20261209-gradient-stops-1"></script>
 
 </body>
 
