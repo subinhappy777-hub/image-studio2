@@ -37,6 +37,88 @@ import { BUILTIN_STICKERS } from "./sticker-assets.js";
 
 const $ = id => document.getElementById(id);
 
+function setupBrushPicker() {
+  const picker = $("brushPicker");
+  const select = $("brushType");
+  const trigger = $("brushTypeTrigger");
+  const menu = $("brushTypeMenu");
+  const currentName = $("brushTypeCurrent");
+  if (!picker || !select || !trigger || !menu || !currentName) return;
+
+  const names = {
+    normal: "일반 펜",
+    highlighter: "형광펜",
+    neon: "네온 펜",
+    glitter: "✨ 글리터 펜"
+  };
+
+  const sync = value => {
+    const selectedName = names[value] || names.normal;
+    const selectedOption = menu.querySelector(`[data-brush-type="${value}"]`);
+    const selectedPreview = selectedOption?.querySelector(".brush-preview");
+    const triggerPreview = trigger.querySelector(".brush-preview");
+    currentName.textContent = selectedName;
+    if (selectedPreview && triggerPreview) {
+      triggerPreview.className = selectedPreview.className;
+      triggerPreview.innerHTML = selectedPreview.innerHTML;
+    }
+    menu.querySelectorAll("[data-brush-type]").forEach(option => {
+      const selected = option.dataset.brushType === value;
+      option.classList.toggle("is-selected", selected);
+      option.setAttribute("aria-selected", String(selected));
+    });
+  };
+
+  const close = ({restoreFocus = false} = {}) => {
+    menu.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus();
+  };
+
+  trigger.addEventListener("click", () => {
+    const open = menu.hidden;
+    menu.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) menu.querySelector('[aria-selected="true"]')?.focus();
+  });
+
+  menu.addEventListener("click", event => {
+    const option = event.target.closest("[data-brush-type]");
+    if (!option) return;
+    select.value = option.dataset.brushType;
+    select.dispatchEvent(new Event("change", {bubbles: true}));
+    sync(select.value);
+    close({restoreFocus: true});
+  });
+
+  menu.addEventListener("keydown", event => {
+    const options = [...menu.querySelectorAll("[data-brush-type]")];
+    const index = options.indexOf(document.activeElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close({restoreFocus: true});
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      options[(index + step + options.length) % options.length]?.focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      options[event.key === "Home" ? 0 : options.length - 1]?.focus();
+    }
+  });
+
+  document.addEventListener("pointerdown", event => {
+    if (!picker.contains(event.target) && !menu.hidden) close();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !menu.hidden) close({restoreFocus: true});
+  });
+
+  sync(select.value);
+}
+
+setupBrushPicker();
+
 let activeTool = "text";
 let drag = null;
 let selectedStickerData = null;
