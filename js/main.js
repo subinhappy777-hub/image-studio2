@@ -9,7 +9,7 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261208-inline-edit";
+} from "./state.js?v=20261209-glitter-gradient-1";
 
 import { handleFile } from "./file-validation.js?v=20261208-inline-edit";
 
