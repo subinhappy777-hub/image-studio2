@@ -911,22 +911,56 @@ function isSplitMode() {
   return [2, 4, 9].includes(state.splitLayout);
 }
 
+function getSelectedSplitImageIndex() {
+  if (!isSplitMode()) return null;
+  const hasImage = index =>
+    Number.isInteger(index) && index >= 0 && !!state.splitImages?.[index];
+  let index = hasImage(selectedSplitSlotIndex)
+    ? selectedSplitSlotIndex
+    : hasImage(state.selectedSplitImageIndex)
+      ? state.selectedSplitImageIndex
+      : state.splitImages?.findIndex(Boolean) ?? -1;
+  if (index < 0) return null;
+  selectedSplitSlotIndex = index;
+  state.selectedSplitImageIndex = index;
+  return index;
+}
+
+function getSplitImageTransform(index) {
+  state.splitImageTransforms ||= Array.from(
+    { length: 9 },
+    () => ({ x: 50, y: 50, scale: 1, scaleX: 1, scaleY: 1, rotation: 0 })
+  );
+  state.splitImageTransforms[index] ||= {
+    x: 50,
+    y: 50,
+    scale: 1,
+    scaleX: 1,
+    scaleY: 1,
+    rotation: 0
+  };
+  return state.splitImageTransforms[index];
+}
+
 function getSelectedImageScale() {
-  if (isSplitMode() && selectedSplitSlotIndex !== null) {
-    return state.splitImageTransforms?.[selectedSplitSlotIndex]?.scale ?? 1;
+  const splitIndex = getSelectedSplitImageIndex();
+  if (splitIndex !== null) {
+    return getSplitImageTransform(splitIndex).scale ?? 1;
   }
   return state.imageScale;
 }
 
 function getSelectedImageAxisScale(axis) {
-  if (isSplitMode() && selectedSplitSlotIndex !== null) {
-    return state.splitImageTransforms?.[selectedSplitSlotIndex]?.[`scale${axis}`] ?? 1;
+  const splitIndex = getSelectedSplitImageIndex();
+  if (splitIndex !== null) {
+    return getSplitImageTransform(splitIndex)[`scale${axis}`] ?? 1;
   }
   return state[`imageScale${axis}`] ?? 1;
 }
 
 function syncImageScaleControl() {
-  const hasSplitSelection = isSplitMode() && selectedSplitSlotIndex !== null && !!state.splitImages[selectedSplitSlotIndex];
+  const splitIndex = getSelectedSplitImageIndex();
+  const hasSplitSelection = splitIndex !== null;
   const hasImage = hasSplitSelection || (!isSplitMode() && !!state.image);
   const slotLabel = hasSplitSelection ? `${selectedSplitSlotIndex + 1}번 칸 ` : "";
 
@@ -952,14 +986,13 @@ $("imageFit").addEventListener("change", e => {
 });
 
 bindUndoStart($("imageScale"), () =>
-  isSplitMode()
-    ? selectedSplitSlotIndex !== null && !!state.splitImages[selectedSplitSlotIndex]
-    : !!state.image
+  isSplitMode() ? getSelectedSplitImageIndex() !== null : !!state.image
 );
 $("imageScale").addEventListener("input", e => {
   const scale = Number(e.target.value) / 100;
-  if (isSplitMode() && selectedSplitSlotIndex !== null && state.splitImages[selectedSplitSlotIndex]) {
-    state.splitImageTransforms[selectedSplitSlotIndex].scale = scale;
+  const splitIndex = getSelectedSplitImageIndex();
+  if (splitIndex !== null) {
+    getSplitImageTransform(splitIndex).scale = scale;
   } else if (state.image) {
     state.imageScale = scale;
   }
@@ -968,14 +1001,13 @@ $("imageScale").addEventListener("input", e => {
 
 for (const [axis, inputId] of [["X", "imageWidthScale"], ["Y", "imageHeightScale"]]) {
   bindUndoStart($(inputId), () =>
-    isSplitMode()
-      ? selectedSplitSlotIndex !== null && !!state.splitImages[selectedSplitSlotIndex]
-      : !!state.image
+    isSplitMode() ? getSelectedSplitImageIndex() !== null : !!state.image
   );
   $(inputId).addEventListener("input", e => {
     const value = Number(e.target.value) / 100;
-    if (isSplitMode() && selectedSplitSlotIndex !== null && state.splitImages[selectedSplitSlotIndex]) {
-      state.splitImageTransforms[selectedSplitSlotIndex][`scale${axis}`] = value;
+    const splitIndex = getSelectedSplitImageIndex();
+    if (splitIndex !== null) {
+      getSplitImageTransform(splitIndex)[`scale${axis}`] = value;
     } else if (state.image) {
       state[`imageScale${axis}`] = value;
     }
