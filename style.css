@@ -1466,3 +1466,8 @@ textarea:focus-visible {
   top: auto;
   bottom: calc(100% + 5px);
 }
+
+.brush-picker-trigger {
+  width: 100%;
+  justify-content: center;
+}
