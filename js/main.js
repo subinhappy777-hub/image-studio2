@@ -543,7 +543,7 @@ function renderStickerPanel() {
 
     const container = document.createElement("div");
 
-    container.className = "sticker-grid";
+    container.className = `sticker-grid sticker-grid-${cat.key}`;
     const items = BUILTIN_STICKERS[cat.key] || [];
 
     items.forEach(item => {
