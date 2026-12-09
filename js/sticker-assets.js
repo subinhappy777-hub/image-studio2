@@ -11,6 +11,18 @@ const EMOJI_STICKERS = [
   category: "emoji"
 }));
 
+const FACE_EMOJI_STICKERS = [
+  "😀", "😃", "😆", "😂", "🥹", "😍",
+  "😎", "🤩", "😴", "😭", "😡", "😜",
+  "😊", "🤔", "🥳", "😇"
+].map(emoji => ({
+  id: `face-emoji-${emoji}`,
+  kind: "emoji",
+  emoji,
+  name: emoji,
+  category: "emojiFaces"
+}));
+
 const SPEECH_STICKERS = [
   "완전 럭키비키잖아 🍀",
   "폼 미쳤다 🔥",
@@ -34,16 +46,22 @@ const SPEECH_STICKERS = [
 
 export const BUILTIN_STICKERS = {
   emoji: EMOJI_STICKERS,
+  emojiFaces: FACE_EMOJI_STICKERS,
   speech: SPEECH_STICKERS
 };
 
 export function getStickersByCategory() {
   return {
     emoji: BUILTIN_STICKERS.emoji,
+    emojiFaces: BUILTIN_STICKERS.emojiFaces,
     speech: BUILTIN_STICKERS.speech
   };
 }
 
 export function getAllBuiltinStickers() {
-  return [...BUILTIN_STICKERS.emoji, ...BUILTIN_STICKERS.speech];
+  return [
+    ...BUILTIN_STICKERS.emoji,
+    ...BUILTIN_STICKERS.emojiFaces,
+    ...BUILTIN_STICKERS.speech
+  ];
 }

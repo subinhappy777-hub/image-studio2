@@ -26,7 +26,7 @@ import {
   restoreCustomFonts
 } from "./assets-library.js";
 
-import { BUILTIN_STICKERS } from "./sticker-assets.js?v=20261209-only-emoji-speech-stickers-1";
+import { BUILTIN_STICKERS } from "./sticker-assets.js?v=20261209-face-emoji-stickers-1";
 
 // ======================================
 // 1. 기본 설정
@@ -531,7 +531,8 @@ function renderStickerPanel() {
 
   const categories = [
     { key: "speech", title: "💬 유행어 말풍선" },
-    { key: "emoji", title: "기본 이모지" }
+    { key: "emoji", title: "기본 이모지" },
+    { key: "emojiFaces", title: "표정 이모지" }
   ];
 
   categories.forEach(cat => {
