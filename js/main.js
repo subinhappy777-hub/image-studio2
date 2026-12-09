@@ -1237,6 +1237,9 @@ function syncGradientDirectionOverlay() {
   if (gradient) guide.style.backgroundImage = gradient;
 }
 
+// 펜 종류 선택 후에도 캔버스의 그라데이션 방향 조절을 유지합니다.
+$("brushType").addEventListener("change", syncGradientDirectionOverlay);
+
 function setGradientAngleFromPointer(event) {
   const rect = canvas.getBoundingClientRect();
   const dx = event.clientX - (rect.left + rect.width / 2);
