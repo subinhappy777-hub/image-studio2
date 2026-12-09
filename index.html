@@ -75,11 +75,6 @@
         <div class="canvas-stage">
           <div id="canvasContainer">
             <canvas id="canvas" aria-label="이미지 편집 화면"></canvas>
-            <div id="gradientDirectionOverlay" class="gradient-direction-overlay" hidden aria-label="그라데이션 방향 조절">
-              <div id="gradientDirectionGuide" class="gradient-direction-guide" aria-hidden="true"></div>
-              <span id="gradientDirectionValue" class="gradient-direction-value" aria-live="polite">방향 0°</span>
-              <button id="gradientDirectionHandle" class="gradient-direction-handle" type="button" aria-label="그라데이션 방향 조절점"></button>
-            </div>
             <textarea
               id="inlineTextEditor"
               class="inline-text-input"
@@ -188,7 +183,6 @@
             <option value="gradient">그라데이션</option>
           </select>
           <div id="gradientControls" hidden>
-            <output id="gradientAngleValue" hidden>0°</output>
             <input id="gradientAngle" type="range" min="0" max="360" value="0" hidden aria-hidden="true" tabindex="-1">
           </div>
 
@@ -433,7 +427,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261209-gradient-direct-manipulation-4"></script>
+  <script type="module" src="./js/main.js?v=20261209-remove-gradient-direction-1"></script>
 
 </body>
 
