@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>짤·카드 스튜디오</title>
-  <link rel="stylesheet" href="./style.css?v=20261209-gradient-inline-color-1">
+  <link rel="stylesheet" href="./style.css?v=20261209-gradient-direct-manipulation-1">
   <!-- 다운로드 폰트 추가 (구글 폰트) -->
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Gothic:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -75,6 +75,11 @@
         <div class="canvas-stage">
           <div id="canvasContainer">
             <canvas id="canvas" aria-label="이미지 편집 화면"></canvas>
+            <div id="gradientDirectionOverlay" class="gradient-direction-overlay" hidden aria-label="그라데이션 방향 조절">
+              <div id="gradientDirectionGuide" class="gradient-direction-guide" aria-hidden="true"></div>
+              <span id="gradientDirectionValue" class="gradient-direction-value" aria-live="polite">방향 0°</span>
+              <button id="gradientDirectionHandle" class="gradient-direction-handle" type="button" aria-label="그라데이션 방향 조절점"></button>
+            </div>
             <textarea
               id="inlineTextEditor"
               class="inline-text-input"
@@ -428,7 +433,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261209-gradient-inline-color-1"></script>
+  <script type="module" src="./js/main.js?v=20261209-gradient-direct-manipulation-1"></script>
 
 </body>
 
