@@ -1471,3 +1471,8 @@ textarea:focus-visible {
   width: 100%;
   justify-content: center;
 }
+
+#gradientEndColorControls:not([hidden]) {
+  display: grid;
+  gap: 10px;
+}
