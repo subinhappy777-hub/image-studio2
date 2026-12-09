@@ -811,28 +811,61 @@ function drawGlitterStroke(stroke) {
     y: point.y * height / 100
   }));
 
-  let glitterGradient = null;
-  if (stroke.gradient && stroke.colorEnd) {
-    const bounds = pixelPoints.reduce((box, point) => ({
-      left: Math.min(box.left, point.x),
-      right: Math.max(box.right, point.x),
-      top: Math.min(box.top, point.y),
-      bottom: Math.max(box.bottom, point.y)
-    }), {
-      left: Infinity,
-      right: -Infinity,
-      top: Infinity,
-      bottom: -Infinity
-    });
-    const centerX = (bounds.left + bounds.right) / 2;
-    const centerY = (bounds.top + bounds.bottom) / 2;
-    const radius = Math.max(
+  const bounds = pixelPoints.reduce((box, point) => ({
+    left: Math.min(box.left, point.x),
+    right: Math.max(box.right, point.x),
+    top: Math.min(box.top, point.y),
+    bottom: Math.max(box.bottom, point.y)
+  }), {
+    left: Infinity,
+    right: -Infinity,
+    top: Infinity,
+    bottom: -Infinity
+  });
+
+  const gradientEnabled = Boolean(stroke.gradient && stroke.colorEnd);
+  const angle = (Number(stroke.gradientAngle) || 0) * Math.PI / 180;
+  const axisX = Math.cos(angle);
+  const axisY = Math.sin(angle);
+  const corners = [
+    [bounds.left, bounds.top],
+    [bounds.right, bounds.top],
+    [bounds.left, bounds.bottom],
+    [bounds.right, bounds.bottom]
+  ];
+  const projections = corners.map(([x, y]) => x * axisX + y * axisY);
+  const projectionMin = Math.min(...projections);
+  const projectionRange = Math.max(1, Math.max(...projections) - projectionMin);
+
+  const parseHex = color => {
+    let hex = String(color || "#000000").replace("#", "");
+    if (hex.length === 3) hex = hex.split("").map(char => char + char).join("");
+    return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) || 0);
+  };
+  const startRgb = parseHex(stroke.color);
+  const endRgb = parseHex(stroke.colorEnd);
+  const colorAt = (x, y) => {
+    if (!gradientEnabled) return null;
+    const amount = Math.max(0, Math.min(
       1,
-      Math.hypot(bounds.right - bounds.left, bounds.bottom - bounds.top) / 2
+      (x * axisX + y * axisY - projectionMin) / projectionRange
+    ));
+    const rgb = startRgb.map((value, index) =>
+      Math.round(value + (endRgb[index] - value) * amount)
     );
-    const angle = (Number(stroke.gradientAngle) || 0) * Math.PI / 180;
-    const offsetX = Math.cos(angle) * radius;
-    const offsetY = Math.sin(angle) * radius;
+    return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+  };
+
+  const centerX = (bounds.left + bounds.right) / 2;
+  const centerY = (bounds.top + bounds.bottom) / 2;
+  const radius = Math.max(
+    1,
+    Math.hypot(bounds.right - bounds.left, bounds.bottom - bounds.top) / 2
+  );
+  const offsetX = axisX * radius;
+  const offsetY = axisY * radius;
+  let glitterGradient = null;
+  if (gradientEnabled) {
     glitterGradient = ctx.createLinearGradient(
       centerX - offsetX,
       centerY - offsetY,
@@ -843,11 +876,10 @@ function drawGlitterStroke(stroke) {
     glitterGradient.addColorStop(1, stroke.colorEnd);
   }
 
-  const strokeColor = glitterGradient || stroke.color;
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = strokeColor;
+  ctx.strokeStyle = glitterGradient || stroke.color;
   ctx.lineWidth = size * 0.65;
   ctx.shadowColor = stroke.color;
   ctx.shadowBlur = size * 2;
@@ -866,26 +898,25 @@ function drawGlitterStroke(stroke) {
   ctx.stroke();
   ctx.shadowBlur = 0;
 
-  const drawSparkle = (x, y, radius, seed) => {
-    const angle = glitterRandom(seed + 1) * Math.PI * 2;
+  const drawSparkle = (x, y, sparkleRadius, seed) => {
+    const spreadAngle = glitterRandom(seed + 1) * Math.PI * 2;
     const distance = glitterRandom(seed + 2) * size * 2;
+    const sx = x + Math.cos(spreadAngle) * distance;
+    const sy = y + Math.sin(spreadAngle) * distance;
 
-    const sx = x + Math.cos(angle) * distance;
-    const sy = y + Math.sin(angle) * distance;
-
-    ctx.fillStyle = glitterGradient
-      ? glitterGradient
+    ctx.fillStyle = gradientEnabled
+      ? colorAt(sx, sy)
       : glitterRandom(seed + 3) > 0.5 ? "#ffffff" : "#fff5b8";
 
     ctx.beginPath();
-    ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+    ctx.arc(sx, sy, sparkleRadius, 0, Math.PI * 2);
     ctx.fill();
 
     if (glitterRandom(seed + 4) > 0.72) {
-      const length = radius * 3;
+      const length = sparkleRadius * 3;
 
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = Math.max(1, radius * 0.45);
+      ctx.lineWidth = Math.max(1, sparkleRadius * 0.45);
       ctx.beginPath();
       ctx.moveTo(sx - length, sy);
       ctx.lineTo(sx + length, sy);
@@ -897,7 +928,6 @@ function drawGlitterStroke(stroke) {
 
   let previous = null;
   let travelled = 0;
-
   const spacing = Math.max(4, size * 0.7);
   let particleIndex = 0;
 
@@ -916,21 +946,18 @@ function drawGlitterStroke(stroke) {
     const dx = current.x - previous.x;
     const dy = current.y - previous.y;
     const length = Math.hypot(dx, dy);
-
     if (length === 0) continue;
 
     let distance = spacing - travelled;
-
     while (distance <= length) {
       const ratio = distance / length;
       const x = previous.x + dx * ratio;
       const y = previous.y + dy * ratio;
-
-      const radius =
+      const sparkleRadius =
         Math.max(1.5, size * 0.18) *
         (0.6 + glitterRandom(particleIndex + 10));
 
-      drawSparkle(x, y, radius, particleIndex * 7 + 3);
+      drawSparkle(x, y, sparkleRadius, particleIndex * 7 + 3);
       particleIndex++;
       distance += spacing;
     }
