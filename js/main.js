@@ -1037,6 +1037,8 @@ function updateFrameControls() {
 
 function updateGradientControls() {
   const isGradient = $("brushColorMode").value === "gradient";
+  $("brushColor").hidden = isGradient;
+  $("gradientEditor").hidden = !isGradient;
   $("gradientControls").hidden = !isGradient;
   if (isGradient) ensureGradientStops();
 }
