@@ -906,7 +906,7 @@ hr.divider {
   inset: 4.5%;
   gap: 1.5%;
   padding: 0;
-  background: #000;
+  background: transparent;
 }
 
 .split-overlay.mode-2 .split-zone-btn,

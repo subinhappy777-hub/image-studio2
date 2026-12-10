@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261210-split-upload-frame-fix-1";
+} from "./state.js?v=20261210-split-upload-frame-fix-2";
 
 // ======================================
 // 1. 저장소 설정
