@@ -897,18 +897,22 @@ hr.divider {
   grid-template-rows: repeat(3, 1fr);
 }
 
-/* 6칸 배치: 참고 이미지처럼 흰 칸과 검은 바탕/구분선 */
-.split-overlay.mode-6 {
+/* 모든 분할 프레임은 검은 바탕과 흰 사각 칸으로 통일 */
+.split-overlay.mode-2,
+.split-overlay.mode-4,
+.split-overlay.mode-6,
+.split-overlay.mode-9 {
   display: grid;
   inset: 4.5%;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 1.5%;
   padding: 0;
   background: #000;
 }
 
-.split-overlay.mode-6 .split-zone-btn {
+.split-overlay.mode-2 .split-zone-btn,
+.split-overlay.mode-4 .split-zone-btn,
+.split-overlay.mode-6 .split-zone-btn,
+.split-overlay.mode-9 .split-zone-btn {
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -919,11 +923,17 @@ hr.divider {
   color: #000;
 }
 
-.split-overlay.mode-6 .split-zone-btn:hover {
+.split-overlay.mode-2 .split-zone-btn:hover,
+.split-overlay.mode-4 .split-zone-btn:hover,
+.split-overlay.mode-6 .split-zone-btn:hover,
+.split-overlay.mode-9 .split-zone-btn:hover {
   background: #f3f4f6;
 }
 
-.split-overlay.mode-6.image-editing .split-zone-btn.selected {
+.split-overlay.mode-2.image-editing .split-zone-btn.selected,
+.split-overlay.mode-4.image-editing .split-zone-btn.selected,
+.split-overlay.mode-6.image-editing .split-zone-btn.selected,
+.split-overlay.mode-9.image-editing .split-zone-btn.selected {
   outline: 2px solid #2563eb;
   outline-offset: -2px;
   box-shadow: none;

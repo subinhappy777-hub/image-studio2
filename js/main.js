@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-six-cell-layout-1";
+} from "./state.js?v=20261210-unified-split-frames-1";
 
-import { handleFile } from "./file-validation.js?v=20261210-six-cell-layout-1";
+import { handleFile } from "./file-validation.js?v=20261210-unified-split-frames-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-six-cell-layout-1";
+} from "./template.js?v=20261210-unified-split-frames-1";
 
 import {
   addCustomFont,
@@ -1916,10 +1916,12 @@ function setLayout(layout) {
 
   state.splitLayout = layout;
 
-  if (layout === 6) {
+  if ([2, 4, 6, 9].includes(layout)) {
     state.background = "#000000";
-    state.frameType = "none";
     $("bgColor").value = state.background;
+  }
+  if (layout === 6) {
+    state.frameType = "none";
     $("frameType").value = state.frameType;
     $("solidFrameControls").hidden = true;
   }
@@ -1944,8 +1946,8 @@ function setLayout(layout) {
 function getSplitSlotAt(point) {
   const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
   const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
-  const inset = state.splitLayout === 6 ? canvas.width * 0.045 : 0;
-  const gap = state.splitLayout === 6 ? canvas.width * 0.015 : state.splitLayout === 9 ? 6 : 10;
+  const inset = canvas.width * 0.045;
+  const gap = canvas.width * 0.015;
   const width = (canvas.width - inset * 2 - gap * (cols - 1)) / cols;
   const height = (canvas.height - inset * 2 - gap * (rows - 1)) / rows;
   const x = point.x * canvas.width / 100;
