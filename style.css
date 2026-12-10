@@ -919,7 +919,7 @@ hr.divider {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: #fff;
+  background: transparent;
   color: #000;
 }
 
@@ -927,7 +927,7 @@ hr.divider {
 .split-overlay.mode-4 .split-zone-btn:hover,
 .split-overlay.mode-6 .split-zone-btn:hover,
 .split-overlay.mode-9 .split-zone-btn:hover {
-  background: #f3f4f6;
+  background: rgba(243, 244, 246, 0.28);
 }
 
 .split-overlay.mode-2.image-editing .split-zone-btn.selected,
