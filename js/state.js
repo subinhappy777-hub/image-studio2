@@ -581,7 +581,7 @@ function drawBackground() {
   const splitFrameActive = [2, 4, 6, 9].includes(state.splitLayout) &&
     state.frameType && state.frameType !== "none";
   ctx.fillStyle = splitFrameActive
-    ? (state.frameColor || "#f472b6")
+    ? state.frameType === "solid" ? (state.frameColor || "#f472b6") : "#ffffff"
     : state.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
@@ -1399,7 +1399,7 @@ function drawFrameContent() {
     const side = unit * 0.06;
     const bottom = unit * 0.16;
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = state.frameColor || "#ffffff";
     ctx.fillRect(0, 0, side, h);
     ctx.fillRect(w - side, 0, side, h);
     ctx.fillRect(0, 0, w, side);
@@ -1439,10 +1439,86 @@ function drawFrameContent() {
   ctx.restore();
 }
 
+function drawLaceBow(x, y, size, color, lineWidth) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x - size * 0.2, y - size * 0.58, x - size * 0.95, y - size * 0.52, x - size * 0.75, y - size * 0.08);
+  ctx.bezierCurveTo(x - size * 0.56, y + size * 0.35, x - size * 0.18, y + size * 0.12, x, y);
+  ctx.bezierCurveTo(x + size * 0.2, y - size * 0.58, x + size * 0.95, y - size * 0.52, x + size * 0.75, y - size * 0.08);
+  ctx.bezierCurveTo(x + size * 0.56, y + size * 0.35, x + size * 0.18, y + size * 0.12, x, y);
+  ctx.moveTo(x - size * 0.08, y + size * 0.05);
+  ctx.quadraticCurveTo(x - size * 0.52, y + size * 0.88, x - size * 0.72, y + size * 0.66);
+  ctx.moveTo(x + size * 0.08, y + size * 0.05);
+  ctx.quadraticCurveTo(x + size * 0.52, y + size * 0.88, x + size * 0.72, y + size * 0.66);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(x, y, size * 0.13, size * 0.17, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSplitLaceFrame() {
+  const width = canvas.width;
+  const height = canvas.height;
+  const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
+  const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
+  const inset = width * 0.045;
+  const gap = width * 0.015;
+  const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
+  const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
+  const right = inset + cols * cellWidth + (cols - 1) * gap;
+  const bottom = inset + rows * cellHeight + (rows - 1) * gap;
+  const color = state.frameColor || "#ffb6d5";
+  const lineWidth = Math.max(2, Math.min(width, height) * 0.009);
+  const bowSize = Math.min(width / cols, height / rows) * 0.11;
+  const verticals = [inset];
+  const horizontals = [inset];
+
+  for (let col = 1; col < cols; col++) {
+    verticals.push(inset + col * cellWidth + (col - 0.5) * gap);
+  }
+  verticals.push(right);
+  for (let row = 1; row < rows; row++) {
+    horizontals.push(inset + row * cellHeight + (row - 0.5) * gap);
+  }
+  horizontals.push(bottom);
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = "round";
+  ctx.setLineDash([]);
+  verticals.forEach(x => {
+    ctx.beginPath();
+    ctx.moveTo(x, inset);
+    ctx.lineTo(x, bottom);
+    ctx.stroke();
+  });
+  horizontals.forEach(y => {
+    ctx.beginPath();
+    ctx.moveTo(inset, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+  });
+  horizontals.forEach(y => verticals.forEach(x => drawLaceBow(x, y, bowSize, color, lineWidth)));
+  ctx.restore();
+}
+
 function drawFrame() {
   if (!state.frameType || state.frameType === "none") return;
   if (![2, 4, 6, 9].includes(state.splitLayout)) {
     drawFrameContent();
+    return;
+  }
+  if (state.frameType === "lace") {
+    drawSplitLaceFrame();
     return;
   }
 

@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261210-themed-frame-color-1";
+} from "./state.js?v=20261210-lace-grid-frame-1";
 
 // ======================================
 // 1. 파일 형식 확인
