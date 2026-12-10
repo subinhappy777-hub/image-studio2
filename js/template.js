@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261210-canvas-axis-resize-1";
+} from "./state.js?v=20261210-canvas-axis-resize-2";
 
 // ======================================
 // 1. 저장소 설정

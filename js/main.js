@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-canvas-axis-resize-1";
+} from "./state.js?v=20261210-canvas-axis-resize-2";
 
-import { handleFile } from "./file-validation.js?v=20261210-canvas-axis-resize-1";
+import { handleFile } from "./file-validation.js?v=20261210-canvas-axis-resize-2";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-canvas-axis-resize-1";
+} from "./template.js?v=20261210-canvas-axis-resize-2";
 
 import {
   addCustomFont,
@@ -1620,8 +1620,8 @@ canvas.addEventListener("pointermove", event => {
       }
     } else if (drag.kind === "resizeAxis") {
       const local = imageLocalPoint(drag.rect, px, py);
-      const axisIndex = drag.axis === "X" ? 0 : 1;
-      const currentDistance = Math.abs(local[axisIndex]);
+      const axisCoordinate = drag.axis === "X" ? local.x : local.y;
+      const currentDistance = Math.abs(axisCoordinate);
       const ratio = Math.max(0.12, Math.min(4, currentDistance / drag.startAxisDistance));
       const property = `scale${drag.axis}`;
       const startScale = drag.axis === "X" ? drag.startScaleX : drag.startScaleY;
