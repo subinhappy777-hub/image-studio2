@@ -1990,10 +1990,12 @@ function syncSplitLayoutUI() {
   $("layout9Btn").style.background =
     layout === 9 ? "#bfdbfe" : "#e6efff";
   splitZoneBtns.forEach(btn => {
-    btn.hidden = Number(btn.dataset.slot) >= (layout === 9 ? 9 : layout === 4 ? 4 : layout === 2 ? 2 : 0);
-    btn.textContent = `＋ ${Number(btn.dataset.slot) + 1}번 칸 사진 추가`;
-    btn.classList.toggle("selected", Number(btn.dataset.slot) === selectedSplitSlotIndex);
-    btn.classList.toggle("filled", !!state.splitImages[Number(btn.dataset.slot)]);
+    const slotIndex = Number(btn.dataset.slot);
+    btn.hidden = slotIndex >= (layout === 9 ? 9 : layout === 4 ? 4 : layout === 2 ? 2 : 0);
+    btn.textContent = "＋";
+    btn.setAttribute("aria-label", `${slotIndex + 1}번 칸에 사진 추가`);
+    btn.classList.toggle("selected", slotIndex === selectedSplitSlotIndex);
+    btn.classList.toggle("filled", !!state.splitImages[slotIndex]);
   });
   state.imageEditing = activeTool === "image";
   splitOverlay.classList.toggle("canvas-editing", ["image", "draw", "sticker"].includes(activeTool));
