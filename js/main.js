@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-output-format-menu-1";
+} from "./state.js?v=20261210-six-cell-layout-1";
 
-import { handleFile } from "./file-validation.js?v=20261210-output-format-menu-1";
+import { handleFile } from "./file-validation.js?v=20261210-six-cell-layout-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-output-format-menu-1";
+} from "./template.js?v=20261210-six-cell-layout-1";
 
 import {
   addCustomFont,
@@ -908,7 +908,7 @@ $("bgColor").addEventListener("input", e => {
 
 // ★ 이미지 크기: 슬라이더 잡을 때 1회 기록
 function isSplitMode() {
-  return [2, 4, 9].includes(state.splitLayout);
+  return [2, 4, 6, 9].includes(state.splitLayout);
 }
 
 function getSelectedSplitImageIndex() {
@@ -1916,6 +1916,14 @@ function setLayout(layout) {
 
   state.splitLayout = layout;
 
+  if (layout === 6) {
+    state.background = "#000000";
+    state.frameType = "none";
+    $("bgColor").value = state.background;
+    $("frameType").value = state.frameType;
+    $("solidFrameControls").hidden = true;
+  }
+
   state.splitImages = Array(9).fill(null);
   state.splitImageTransforms = Array.from(
     { length: 9 },
@@ -1934,18 +1942,19 @@ function setLayout(layout) {
 }
 
 function getSplitSlotAt(point) {
-  const cols = state.splitLayout === 9 ? 3 : 2;
-  const rows = state.splitLayout === 2 ? 1 : cols;
-  const gap = state.splitLayout === 9 ? 6 : 10;
-  const width = (canvas.width - gap * (cols - 1)) / cols;
-  const height = (canvas.height - gap * (rows - 1)) / rows;
+  const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
+  const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
+  const inset = state.splitLayout === 6 ? canvas.width * 0.045 : 0;
+  const gap = state.splitLayout === 6 ? canvas.width * 0.015 : state.splitLayout === 9 ? 6 : 10;
+  const width = (canvas.width - inset * 2 - gap * (cols - 1)) / cols;
+  const height = (canvas.height - inset * 2 - gap * (rows - 1)) / rows;
   const x = point.x * canvas.width / 100;
   const y = point.y * canvas.height / 100;
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const slotX = col * (width + gap);
-      const slotY = row * (height + gap);
+      const slotX = inset + col * (width + gap);
+      const slotY = inset + row * (height + gap);
       if (x >= slotX && x <= slotX + width && y >= slotY && y <= slotY + height) {
         return { index: row * cols + col, x: slotX, y: slotY, width, height };
       }
@@ -1967,6 +1976,9 @@ function syncSplitLayoutUI() {
   if (layout === 4) {
     splitOverlay.classList.add("mode-4");
   }
+  if (layout === 6) {
+    splitOverlay.classList.add("mode-6");
+  }
   if (layout === 9) {
     splitOverlay.classList.add("mode-9");
   }
@@ -1987,11 +1999,13 @@ function syncSplitLayoutUI() {
 
   $("layout4Btn").style.background =
     layout === 4 ? "#bfdbfe" : "#e6efff";
+  $("layout6Btn").style.background =
+    layout === 6 ? "#bfdbfe" : "#e6efff";
   $("layout9Btn").style.background =
     layout === 9 ? "#bfdbfe" : "#e6efff";
   splitZoneBtns.forEach(btn => {
     const slotIndex = Number(btn.dataset.slot);
-    btn.hidden = slotIndex >= (layout === 9 ? 9 : layout === 4 ? 4 : layout === 2 ? 2 : 0);
+    btn.hidden = slotIndex >= (layout === 9 ? 9 : layout === 6 ? 6 : layout === 4 ? 4 : layout === 2 ? 2 : 0);
     btn.textContent = "＋";
     btn.setAttribute("aria-label", `${slotIndex + 1}번 칸에 사진 추가`);
     btn.classList.toggle("selected", slotIndex === selectedSplitSlotIndex);
@@ -2005,6 +2019,7 @@ function syncSplitLayoutUI() {
 $("layout1Btn")?.addEventListener("click", () => setLayout(1));
 $("layout2Btn")?.addEventListener("click", () => setLayout(2));
 $("layout4Btn")?.addEventListener("click", () => setLayout(4));
+$("layout6Btn")?.addEventListener("click", () => setLayout(6));
 $("layout9Btn")?.addEventListener("click", () => setLayout(9));
 
 splitZoneBtns.forEach(btn => {
@@ -2159,3 +2174,4 @@ restoreCustomFonts();
 window.addEventListener("resize", updateCanvasSize);
 
 updateCanvasSize();
+

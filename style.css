@@ -897,6 +897,38 @@ hr.divider {
   grid-template-rows: repeat(3, 1fr);
 }
 
+/* 6칸 배치: 참고 이미지처럼 흰 칸과 검은 바탕/구분선 */
+.split-overlay.mode-6 {
+  display: grid;
+  inset: 4.5%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1.5%;
+  padding: 0;
+  background: #000;
+}
+
+.split-overlay.mode-6 .split-zone-btn {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+}
+
+.split-overlay.mode-6 .split-zone-btn:hover {
+  background: #f3f4f6;
+}
+
+.split-overlay.mode-6.image-editing .split-zone-btn.selected {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
 .split-overlay.image-editing .split-zone-btn.filled {
   pointer-events: none;
   color: transparent;
@@ -1636,4 +1668,5 @@ textarea:focus-visible {
   display: grid;
   gap: 10px;
 }
+
 

@@ -589,16 +589,17 @@ function drawBackground() {
 function getSplitGeometry(index) {
   const width = canvas.width;
   const height = canvas.height;
-  const cols = state.splitLayout === 9 ? 3 : 2;
-  const rows = state.splitLayout === 2 ? 1 : cols;
-  const gap = state.splitLayout === 9 ? 6 : 10;
-  const cellWidth = (width - gap * (cols - 1)) / cols;
-  const cellHeight = (height - gap * (rows - 1)) / rows;
+  const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
+  const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
+  const inset = state.splitLayout === 6 ? width * 0.045 : 0;
+  const gap = state.splitLayout === 6 ? width * 0.015 : state.splitLayout === 9 ? 6 : 10;
+  const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
+  const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
   const row = Math.floor(index / cols);
   const col = index % cols;
   return {
-    x: col * (cellWidth + gap),
-    y: row * (cellHeight + gap),
+    x: inset + col * (cellWidth + gap),
+    y: inset + row * (cellHeight + gap),
     width: cellWidth,
     height: cellHeight
   };
@@ -629,11 +630,16 @@ function drawImage() {
   const width = canvas.width;
   const height = canvas.height;
 
-  if ([2, 4, 9].includes(state.splitLayout)) {
-    for (let index = 0; index < state.splitImages.length; index++) {
+  if ([2, 4, 6, 9].includes(state.splitLayout)) {
+    const slotCount = state.splitLayout === 6 ? 6 : state.splitImages.length;
+    for (let index = 0; index < slotCount; index++) {
       const img = state.splitImages[index];
-      if (!img) continue;
       const slot = getSplitGeometry(index);
+      if (state.splitLayout === 6) {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(slot.x, slot.y, slot.width, slot.height);
+      }
+      if (!img) continue;
       const transform = state.splitImageTransforms?.[index] || { x: 50, y: 50, scale: 1 };
       const rect = getImageDisplayGeometry(img, transform, slot);
 
@@ -672,7 +678,7 @@ function drawImageSelectionControls() {
 
   let rect = null;
   let slot = null;
-  if ([2, 4, 9].includes(state.splitLayout)) {
+  if ([2, 4, 6, 9].includes(state.splitLayout)) {
     const index = state.selectedSplitImageIndex;
     if (index === null || index === undefined || !state.splitImages[index]) return;
     slot = getSplitGeometry(index);
@@ -1432,23 +1438,24 @@ function drawFrameContent() {
 
 function drawFrame() {
   if (!state.frameType || state.frameType === "none") return;
-  if (![2, 4, 9].includes(state.splitLayout)) {
+  if (![2, 4, 6, 9].includes(state.splitLayout)) {
     drawFrameContent();
     return;
   }
 
   const width = canvas.width;
   const height = canvas.height;
-  const cols = state.splitLayout === 9 ? 3 : 2;
-  const rows = state.splitLayout === 2 ? 1 : cols;
-  const gap = state.splitLayout === 9 ? 6 : 10;
-  const cellWidth = (width - gap * (cols - 1)) / cols;
-  const cellHeight = (height - gap * (rows - 1)) / rows;
+  const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
+  const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
+  const inset = state.splitLayout === 6 ? width * 0.045 : 0;
+  const gap = state.splitLayout === 6 ? width * 0.015 : state.splitLayout === 9 ? 6 : 10;
+  const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
+  const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const x = col * (cellWidth + gap);
-      const y = row * (cellHeight + gap);
+      const x = inset + col * (cellWidth + gap);
+      const y = inset + row * (cellHeight + gap);
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, cellWidth, cellHeight);
@@ -1476,3 +1483,4 @@ export function render(options = {}) {
   drawFrame();
   if (options.showControls !== false) drawImageSelectionControls();
 }
+
