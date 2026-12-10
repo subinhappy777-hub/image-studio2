@@ -717,7 +717,11 @@ function drawImageSelectionControls() {
   const cornerPoints = corners.map(([x, y]) => clampHandle(toWorld(x, y)));
   const edgePoints = edgeHandles.map(([x, y]) => clampHandle(toWorld(x, y)));
   const rotationAnchor = clampHandle(toWorld(0, -rect.height / 2));
-  const rotationHandle = clampHandle(toWorld(0, -rect.height / 2 - handleOffset));
+  let rotationHandle = clampHandle(toWorld(0, -rect.height / 2 - handleOffset));
+  const interactionThreshold = Math.max(18, canvas.width * 0.018);
+  if (Math.min(...edgePoints.map(point => Math.hypot(rotationHandle[0] - point[0], rotationHandle[1] - point[1]))) < interactionThreshold * 2) {
+    rotationHandle = clampHandle([rect.centerX, region.y + handleRadius + interactionThreshold * 2]);
+  }
 
   ctx.save();
   ctx.beginPath();

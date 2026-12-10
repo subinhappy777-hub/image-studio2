@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-canvas-axis-resize-2";
+} from "./state.js?v=20261210-canvas-axis-resize-3";
 
-import { handleFile } from "./file-validation.js?v=20261210-canvas-axis-resize-2";
+import { handleFile } from "./file-validation.js?v=20261210-canvas-axis-resize-3";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-canvas-axis-resize-2";
+} from "./template.js?v=20261210-canvas-axis-resize-3";
 
 import {
   addCustomFont,
@@ -1331,11 +1331,6 @@ function getImageInteraction(rect, x, y, slot = null) {
     rect.centerY + lx * Math.sin(angle) + ly * Math.cos(angle)
   );
 
-  const rotationHandle = toWorld(0, -rect.height / 2 - handleOffset);
-  if (Math.hypot(x - rotationHandle[0], y - rotationHandle[1]) <= threshold) {
-    return { kind: "rotate" };
-  }
-
   const corners = [
     [-rect.width / 2, -rect.height / 2],
     [rect.width / 2, -rect.height / 2],
@@ -1348,6 +1343,14 @@ function getImageInteraction(rect, x, y, slot = null) {
     { x: 0, y: -rect.height / 2, axis: "Y" },
     { x: 0, y: rect.height / 2, axis: "Y" }
   ];
+  let rotationHandle = toWorld(0, -rect.height / 2 - handleOffset);
+  const edgePoints = edgeHandles.map(handle => toWorld(handle.x, handle.y));
+  if (Math.min(...edgePoints.map(point => Math.hypot(rotationHandle[0] - point[0], rotationHandle[1] - point[1]))) < threshold * 2) {
+    rotationHandle = clampPoint(rect.centerX, region.y + radius + threshold * 2);
+  }
+  if (Math.hypot(x - rotationHandle[0], y - rotationHandle[1]) <= threshold) {
+    return { kind: "rotate" };
+  }
   for (const handle of edgeHandles) {
     const world = toWorld(handle.x, handle.y);
     if (Math.hypot(x - world[0], y - world[1]) <= threshold) {
