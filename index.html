@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>짤·카드 스튜디오</title>
-  <link rel="stylesheet" href="./style.css?v=20261209-split-buttons-nowrap-1">
+  <link rel="stylesheet" href="./style.css?v=20261210-output-format-menu-1">
   <!-- 다운로드 폰트 추가 (구글 폰트) -->
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Gothic:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -340,15 +340,15 @@
       </button>
 
       <!-- 다중 포맷 다운로드 -->
-      <div style="display:flex; flex-direction:column; gap:4px;">
-        <button id="btnOutput" type="button" style="background:#159b88; flex:1;">
-          OUTPUT (PNG)
+      <div class="format-selector output-format-selector">
+        <button id="btnOutput" type="button" aria-haspopup="menu" aria-expanded="false">
+          OUTPUT
         </button>
-        <select id="outputFormat" style="padding:4px; border-radius:8px; border:1px solid #cbd5e1; font-size:12px; color:#1b2740;">
-          <option value="image/png">PNG 형식</option>
-          <option value="image/jpeg">JPEG 형식</option>
-          <option value="image/webp">WebP 형식</option>
-        </select>
+        <div id="outputFormatMenu" class="output-format-menu" role="menu" aria-label="출력 형식 선택" hidden>
+          <button type="button" class="output-format-option" role="menuitem" data-output-format="image/png">PNG</button>
+          <button type="button" class="output-format-option" role="menuitem" data-output-format="image/jpeg">JPEG</button>
+          <button type="button" class="output-format-option" role="menuitem" data-output-format="image/webp">WebP</button>
+        </div>
       </div>
 
     </footer>
@@ -408,7 +408,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261210-canvas-axis-resize-3"></script>
+  <script type="module" src="./js/main.js?v=20261210-output-format-menu-1"></script>
 
 </body>
 

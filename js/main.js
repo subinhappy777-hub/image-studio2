@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-canvas-axis-resize-3";
+} from "./state.js?v=20261210-output-format-menu-1";
 
-import { handleFile } from "./file-validation.js?v=20261210-canvas-axis-resize-3";
+import { handleFile } from "./file-validation.js?v=20261210-output-format-menu-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-canvas-axis-resize-3";
+} from "./template.js?v=20261210-output-format-menu-1";
 
 import {
   addCustomFont,
@@ -1825,12 +1825,14 @@ $("jsonFileInput")?.addEventListener("change", e => {
   e.target.value = "";
 });
 
-$("btnOutput").addEventListener("click", () => {
+function closeOutputFormatMenu() {
+  $("outputFormatMenu").hidden = true;
+  $("btnOutput").setAttribute("aria-expanded", "false");
+}
+
+function downloadCanvas(format) {
   closeInlineTextEditor();
   render({ showControls: false });
-
-  const format =
-    $("outputFormat")?.value || "image/png";
 
   const ext =
     format === "image/jpeg"
@@ -1868,6 +1870,31 @@ $("btnOutput").addEventListener("click", () => {
       ? 0.9
       : undefined
   );
+}
+
+$("btnOutput").addEventListener("click", () => {
+  const menu = $("outputFormatMenu");
+  menu.hidden = !menu.hidden;
+  $("btnOutput").setAttribute("aria-expanded", String(!menu.hidden));
+  if (!menu.hidden) menu.querySelector("[data-output-format]")?.focus();
+});
+
+$("outputFormatMenu").addEventListener("click", event => {
+  const option = event.target.closest("[data-output-format]");
+  if (!option) return;
+  closeOutputFormatMenu();
+  downloadCanvas(option.dataset.outputFormat);
+});
+
+document.addEventListener("click", event => {
+  if (!event.target.closest(".output-format-selector")) closeOutputFormatMenu();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("outputFormatMenu").hidden) {
+    closeOutputFormatMenu();
+    $("btnOutput").focus();
+  }
 });
 
 // ======================================

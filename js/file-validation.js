@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261210-canvas-axis-resize-3";
+} from "./state.js?v=20261210-output-format-menu-1";
 
 // ======================================
 // 1. 파일 형식 확인

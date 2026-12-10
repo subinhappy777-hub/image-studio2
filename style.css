@@ -963,6 +963,51 @@ hr.divider {
   gap: 4px;
 }
 
+.actions .output-format-selector {
+  position: relative;
+  display: block;
+}
+
+.actions #btnOutput {
+  width: 100%;
+  background: #159b88;
+}
+
+.output-format-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  display: grid;
+  width: max(100%, 150px);
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(27, 39, 64, 0.2);
+}
+
+.output-format-menu[hidden] {
+  display: none;
+}
+
+.actions button.output-format-option {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #1b2740;
+  font-size: 14px;
+  text-align: left;
+}
+
+.actions button.output-format-option:hover,
+.actions button.output-format-option:focus-visible {
+  background: #eaf0ff;
+  outline: 2px solid #315bd3;
+}
+
 .actions select {
   width: 100%;
   padding: 8px;
@@ -982,6 +1027,9 @@ hr.divider {
   }
   .actions .format-selector {
     grid-column: span 2;
+  }
+  .actions .output-format-selector {
+    grid-column: auto;
   }
 }
 
