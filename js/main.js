@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-split-frame-selection-2";
+} from "./state.js?v=20261210-solid-color-split-frame-1";
 
-import { handleFile } from "./file-validation.js?v=20261210-split-frame-selection-2";
+import { handleFile } from "./file-validation.js?v=20261210-solid-color-split-frame-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-split-frame-selection-2";
+} from "./template.js?v=20261210-solid-color-split-frame-1";
 
 import {
   addCustomFont,
@@ -1199,6 +1199,7 @@ ensureGradientStops();
 bindUndoStart($("frameColor"));
 $("frameColor").addEventListener("input", e => {
   state.frameColor = e.target.value;
+  syncSplitLayoutUI();
   render();
 });
 
@@ -1206,6 +1207,7 @@ bindUndoStart($("frameWidth"));
 $("frameWidth").addEventListener("input", e => {
   state.frameWidth = Number(e.target.value);
   $("frameWidthValue").textContent = String(state.frameWidth);
+  syncSplitLayoutUI();
   render();
 });
 
@@ -1938,17 +1940,21 @@ function getSplitSlotAt(point) {
   const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
   const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
   const framed = state.frameType && state.frameType !== "none";
-  const inset = framed ? canvas.width * 0.045 : 0;
-  const gap = framed ? canvas.width * 0.015 : 10;
-  const width = (canvas.width - inset * 2 - gap * (cols - 1)) / cols;
-  const height = (canvas.height - inset * 2 - gap * (rows - 1)) / rows;
+  const unit = Math.min(canvas.width, canvas.height);
+  const frameLine = unit * Math.max(1, Math.min(30, state.frameWidth || 8)) / 1000;
+  const insetX = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : canvas.width * 0.045;
+  const insetY = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : canvas.width * 0.045;
+  const gapX = !framed ? 10 : state.frameType === "solid" ? frameLine : canvas.width * 0.015;
+  const gapY = gapX;
+  const width = (canvas.width - insetX * 2 - gapX * (cols - 1)) / cols;
+  const height = (canvas.height - insetY * 2 - gapY * (rows - 1)) / rows;
   const x = point.x * canvas.width / 100;
   const y = point.y * canvas.height / 100;
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const slotX = inset + col * (width + gap);
-      const slotY = inset + row * (height + gap);
+      const slotX = insetX + col * (width + gapX);
+      const slotY = insetY + row * (height + gapY);
       if (x >= slotX && x <= slotX + width && y >= slotY && y <= slotY + height) {
         return { index: row * cols + col, x: slotX, y: slotY, width, height };
       }
@@ -1977,6 +1983,17 @@ function syncSplitLayoutUI() {
     splitOverlay.classList.add("mode-9");
   }
   splitOverlay.classList.toggle("frame-active", state.frameType && state.frameType !== "none");
+  const framed = state.frameType && state.frameType !== "none";
+  const unit = Math.min(canvas.width, canvas.height);
+  const frameLine = unit * Math.max(1, Math.min(30, state.frameWidth || 8)) / 1000;
+  const insetX = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : canvas.width * 0.045;
+  const insetY = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : canvas.width * 0.045;
+  const gapX = !framed ? 0 : state.frameType === "solid" ? frameLine : canvas.width * 0.015;
+  const gapY = !framed ? 0 : state.frameType === "solid" ? frameLine : canvas.width * 0.015;
+  splitOverlay.style.setProperty("--split-frame-inset-x", `${insetX / canvas.width * 100}%`);
+  splitOverlay.style.setProperty("--split-frame-inset-y", `${insetY / canvas.width * 100}%`);
+  splitOverlay.style.setProperty("--split-frame-gap-x", `${gapX / canvas.width * 100}%`);
+  splitOverlay.style.setProperty("--split-frame-gap-y", `${gapY / canvas.height * 100}%`);
 
   if (layout === 1) {
     splitOverlay.style.display = "none";

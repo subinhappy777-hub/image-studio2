@@ -947,8 +947,9 @@ hr.divider {
 .split-overlay.frame-active.mode-4,
 .split-overlay.frame-active.mode-6,
 .split-overlay.frame-active.mode-9 {
-  inset: 4.5%;
-  gap: 1.5%;
+  inset: var(--split-frame-inset-y, 4.5%) var(--split-frame-inset-x, 4.5%);
+  column-gap: var(--split-frame-gap-x, 1.5%);
+  row-gap: var(--split-frame-gap-y, 1.5%);
   background: transparent;
 }
 

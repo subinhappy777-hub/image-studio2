@@ -580,7 +580,9 @@ export function reflowAllTexts({
 function drawBackground() {
   const splitFrameActive = [2, 4, 6, 9].includes(state.splitLayout) &&
     state.frameType && state.frameType !== "none";
-  ctx.fillStyle = splitFrameActive ? "#000000" : state.background;
+  ctx.fillStyle = splitFrameActive
+    ? state.frameType === "solid" ? (state.frameColor || "#f472b6") : "#000000"
+    : state.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
@@ -594,15 +596,19 @@ function getSplitGeometry(index) {
   const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
   const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
   const framed = state.frameType && state.frameType !== "none";
-  const inset = framed ? width * 0.045 : 0;
-  const gap = framed ? width * 0.015 : 10;
-  const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
-  const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
+  const unit = Math.min(width, height);
+  const frameLine = unit * Math.max(1, Math.min(30, state.frameWidth || 8)) / 1000;
+  const insetX = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.045;
+  const insetY = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.045;
+  const gapX = !framed ? 10 : state.frameType === "solid" ? frameLine : width * 0.015;
+  const gapY = gapX;
+  const cellWidth = (width - insetX * 2 - gapX * (cols - 1)) / cols;
+  const cellHeight = (height - insetY * 2 - gapY * (rows - 1)) / rows;
   const row = Math.floor(index / cols);
   const col = index % cols;
   return {
-    x: inset + col * (cellWidth + gap),
-    y: inset + row * (cellHeight + gap),
+    x: insetX + col * (cellWidth + gapX),
+    y: insetY + row * (cellHeight + gapY),
     width: cellWidth,
     height: cellHeight
   };
@@ -1451,16 +1457,24 @@ function drawFrame() {
   const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
   const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
   const framed = state.frameType && state.frameType !== "none";
-  const inset = framed ? width * 0.045 : 0;
-  const gap = framed ? width * 0.015 : 10;
-  const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
-  const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
+  const unit = Math.min(width, height);
+  const frameLine = unit * Math.max(1, Math.min(30, state.frameWidth || 8)) / 1000;
+  const insetX = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.045;
+  const insetY = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.045;
+  const gapX = !framed ? 10 : state.frameType === "solid" ? frameLine : width * 0.015;
+  const gapY = gapX;
+  const cellWidth = (width - insetX * 2 - gapX * (cols - 1)) / cols;
+  const cellHeight = (height - insetY * 2 - gapY * (rows - 1)) / rows;
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const x = inset + col * (cellWidth + gap);
-      const y = inset + row * (cellHeight + gap);
+      const x = insetX + col * (cellWidth + gapX);
+      const y = insetY + row * (cellHeight + gapY);
       ctx.save();
+      if (state.frameType === "solid") {
+        ctx.restore();
+        continue;
+      }
       ctx.beginPath();
       ctx.rect(x, y, cellWidth, cellHeight);
       ctx.clip();
