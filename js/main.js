@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261209-image-axis-scale-2";
+} from "./state.js?v=20261210-canvas-axis-resize-1";
 
-import { handleFile } from "./file-validation.js?v=20261209-image-axis-scale-2";
+import { handleFile } from "./file-validation.js?v=20261210-canvas-axis-resize-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261209-image-axis-scale-2";
+} from "./template.js?v=20261210-canvas-axis-resize-1";
 
 import {
   addCustomFont,
@@ -1342,6 +1342,22 @@ function getImageInteraction(rect, x, y, slot = null) {
     [rect.width / 2, rect.height / 2],
     [-rect.width / 2, rect.height / 2]
   ];
+  const edgeHandles = [
+    { x: -rect.width / 2, y: 0, axis: "X" },
+    { x: rect.width / 2, y: 0, axis: "X" },
+    { x: 0, y: -rect.height / 2, axis: "Y" },
+    { x: 0, y: rect.height / 2, axis: "Y" }
+  ];
+  for (const handle of edgeHandles) {
+    const world = toWorld(handle.x, handle.y);
+    if (Math.hypot(x - world[0], y - world[1]) <= threshold) {
+      return {
+        kind: "resizeAxis",
+        axis: handle.axis,
+        handleLocal: [handle.x, handle.y]
+      };
+    }
+  }
   for (const [cornerX, cornerY] of corners) {
     const handle = toWorld(cornerX, cornerY);
     if (Math.hypot(x - handle[0], y - handle[1]) <= threshold) {
@@ -1357,9 +1373,12 @@ function getImageInteraction(rect, x, y, slot = null) {
 
 function createImageDrag(interaction, rect, target, x, y, slot = null) {
   const angle = Math.atan2(y - rect.centerY, x - rect.centerX);
+  const localStart = imageLocalPoint(rect, x, y);
   return {
     type: "imageTransform",
     kind: interaction.kind,
+    axis: interaction.axis,
+    interaction,
     rect,
     target,
     slot,
@@ -1368,6 +1387,9 @@ function createImageDrag(interaction, rect, target, x, y, slot = null) {
     startAngle: angle,
     startRotation: rect.rotation || 0,
     startScale: target.scale ?? state.imageScale,
+    startScaleX: target.scaleX ?? state.imageScaleX ?? 1,
+    startScaleY: target.scaleY ?? state.imageScaleY ?? 1,
+    startAxisDistance: Math.max(1, Math.abs(localStart[interaction.axis === "X" ? "x" : "y"])),
     startDistance: Math.max(1, Math.hypot(...(interaction.handleLocal || [x - rect.centerX, y - rect.centerY]))),
     offsetX: x - rect.centerX,
     offsetY: y - rect.centerY
@@ -1529,7 +1551,10 @@ canvas.addEventListener("pointerdown", event => {
     }
 
     canvas.setPointerCapture(event.pointerId);
-    canvas.style.cursor = drag.kind === "move" ? "grabbing" : drag.kind === "rotate" ? "crosshair" : "nwse-resize";
+    canvas.style.cursor = drag.kind === "move" ? "grabbing"
+      : drag.kind === "rotate" ? "crosshair"
+      : drag.kind === "resizeAxis" ? (drag.axis === "X" ? "ew-resize" : "ns-resize")
+      : "nwse-resize";
     render();
     return;
   }
@@ -1593,6 +1618,16 @@ canvas.addEventListener("pointermove", event => {
         state.imageX = Math.max(-50, Math.min(150, point.x - drag.offsetX));
         state.imageY = Math.max(-50, Math.min(150, point.y - drag.offsetY));
       }
+    } else if (drag.kind === "resizeAxis") {
+      const local = imageLocalPoint(drag.rect, px, py);
+      const axisIndex = drag.axis === "X" ? 0 : 1;
+      const currentDistance = Math.abs(local[axisIndex]);
+      const ratio = Math.max(0.12, Math.min(4, currentDistance / drag.startAxisDistance));
+      const property = `scale${drag.axis}`;
+      const startScale = drag.axis === "X" ? drag.startScaleX : drag.startScaleY;
+      const nextScale = Math.max(0.3, Math.min(2.5, startScale * ratio));
+      if (drag.slot) drag.target[property] = nextScale;
+      else state[`image${property[0].toUpperCase()}${property.slice(1)}`] = nextScale;
     } else if (drag.kind === "resize") {
       const distance = Math.hypot(px - drag.rect.centerX, py - drag.rect.centerY);
       const ratio = Math.max(0.2, Math.min(4, distance / drag.startDistance));
@@ -1621,6 +1656,7 @@ canvas.addEventListener("pointermove", event => {
   }
 
   render();
+  if (drag?.type === "imageTransform") syncImageScaleControl();
 });
 
 function stopDrag(event, commitStroke = false) {
@@ -1638,6 +1674,7 @@ function stopDrag(event, commitStroke = false) {
     render();
   } else if (drag?.type === "imageTransform") {
     render();
+    syncImageScaleControl();
   }
   drag = null;
   canvas.style.cursor = activeTool === "image" ? "grab" : "default";

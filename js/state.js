@@ -698,6 +698,12 @@ function drawImageSelectionControls() {
     [rect.width / 2, rect.height / 2],
     [-rect.width / 2, rect.height / 2]
   ];
+  const edgeHandles = [
+    [-rect.width / 2, 0],
+    [rect.width / 2, 0],
+    [0, -rect.height / 2],
+    [0, rect.height / 2]
+  ];
   const angle = rect.rotation * Math.PI / 180;
   const region = slot || { x: 0, y: 0, width: canvas.width, height: canvas.height };
   const clampHandle = ([x, y]) => [
@@ -709,6 +715,7 @@ function drawImageSelectionControls() {
     rect.centerY + x * Math.sin(angle) + y * Math.cos(angle)
   ];
   const cornerPoints = corners.map(([x, y]) => clampHandle(toWorld(x, y)));
+  const edgePoints = edgeHandles.map(([x, y]) => clampHandle(toWorld(x, y)));
   const rotationAnchor = clampHandle(toWorld(0, -rect.height / 2));
   const rotationHandle = clampHandle(toWorld(0, -rect.height / 2 - handleOffset));
 
@@ -732,7 +739,7 @@ function drawImageSelectionControls() {
   ctx.lineTo(rotationHandle[0], rotationHandle[1]);
   ctx.stroke();
 
-  for (const [x, y] of cornerPoints) {
+  for (const [x, y] of [...cornerPoints, ...edgePoints]) {
     ctx.beginPath();
     ctx.arc(x, y, handleRadius, 0, Math.PI * 2);
     ctx.fillStyle = "#ffffff";

@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261209-image-axis-scale-2";
+} from "./state.js?v=20261210-canvas-axis-resize-1";
 
 // ======================================
 // 1. 파일 형식 확인
