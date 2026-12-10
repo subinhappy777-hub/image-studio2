@@ -578,7 +578,9 @@ export function reflowAllTexts({
 // ======================================
 
 function drawBackground() {
-  ctx.fillStyle = state.background;
+  const splitFrameActive = [2, 4, 6, 9].includes(state.splitLayout) &&
+    state.frameType && state.frameType !== "none";
+  ctx.fillStyle = splitFrameActive ? "#000000" : state.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
@@ -591,8 +593,9 @@ function getSplitGeometry(index) {
   const height = canvas.height;
   const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
   const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
-  const inset = width * 0.045;
-  const gap = width * 0.015;
+  const framed = state.frameType && state.frameType !== "none";
+  const inset = framed ? width * 0.045 : 0;
+  const gap = framed ? width * 0.015 : 10;
   const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
   const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
   const row = Math.floor(index / cols);
@@ -635,8 +638,10 @@ function drawImage() {
     for (let index = 0; index < slotCount; index++) {
       const img = state.splitImages[index];
       const slot = getSplitGeometry(index);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(slot.x, slot.y, slot.width, slot.height);
+      if (state.frameType && state.frameType !== "none") {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(slot.x, slot.y, slot.width, slot.height);
+      }
       if (!img) continue;
       const transform = state.splitImageTransforms?.[index] || { x: 50, y: 50, scale: 1 };
       const rect = getImageDisplayGeometry(img, transform, slot);
@@ -1445,8 +1450,9 @@ function drawFrame() {
   const height = canvas.height;
   const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
   const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
-  const inset = width * 0.045;
-  const gap = width * 0.015;
+  const framed = state.frameType && state.frameType !== "none";
+  const inset = framed ? width * 0.045 : 0;
+  const gap = framed ? width * 0.015 : 10;
   const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
   const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
 

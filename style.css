@@ -897,16 +897,17 @@ hr.divider {
   grid-template-rows: repeat(3, 1fr);
 }
 
-/* 모든 분할 프레임은 검은 바탕과 흰 사각 칸으로 통일 */
+.split-overlay.mode-6 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+/* 기본 분할은 업로드 대기 상태로 보이고, 프레임을 골랐을 때만 흰 칸/격자를 표시 */
 .split-overlay.mode-2,
 .split-overlay.mode-4,
 .split-overlay.mode-6,
 .split-overlay.mode-9 {
   display: grid;
-  inset: 4.5%;
-  gap: 1.5%;
-  padding: 0;
-  background: transparent;
 }
 
 .split-overlay.mode-2 .split-zone-btn,
@@ -915,20 +916,22 @@ hr.divider {
 .split-overlay.mode-9 .split-zone-btn {
   min-width: 0;
   min-height: 0;
-  margin: 0;
+  margin: 5px;
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: transparent;
-  color: #000;
-  text-shadow: 0 0 3px #fff, 0 0 6px #fff;
+  background: #222222;
+  border: 2px dashed #f472b6;
+  border-radius: 0;
+  color: #fff;
 }
 
 .split-overlay.mode-2 .split-zone-btn:hover,
 .split-overlay.mode-4 .split-zone-btn:hover,
 .split-overlay.mode-6 .split-zone-btn:hover,
 .split-overlay.mode-9 .split-zone-btn:hover {
-  background: rgba(243, 244, 246, 0.28);
+  background: #303030;
+  border-color: #ec4899;
 }
 
 .split-overlay.mode-2.image-editing .split-zone-btn.selected,
@@ -938,6 +941,33 @@ hr.divider {
   outline: 2px solid #2563eb;
   outline-offset: -2px;
   box-shadow: none;
+}
+
+.split-overlay.frame-active.mode-2,
+.split-overlay.frame-active.mode-4,
+.split-overlay.frame-active.mode-6,
+.split-overlay.frame-active.mode-9 {
+  inset: 4.5%;
+  gap: 1.5%;
+  background: transparent;
+}
+
+.split-overlay.frame-active.mode-6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.split-overlay.frame-active.mode-2 .split-zone-btn,
+.split-overlay.frame-active.mode-4 .split-zone-btn,
+.split-overlay.frame-active.mode-6 .split-zone-btn,
+.split-overlay.frame-active.mode-9 .split-zone-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #111;
+  text-shadow: 0 0 2px #fff;
 }
 
 .split-overlay.image-editing .split-zone-btn.filled {
