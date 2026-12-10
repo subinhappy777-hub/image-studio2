@@ -921,6 +921,7 @@ hr.divider {
   border-radius: 0;
   background: transparent;
   color: #000;
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff;
 }
 
 .split-overlay.mode-2 .split-zone-btn:hover,

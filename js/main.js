@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-split-frame-visibility-1";
+} from "./state.js?v=20261210-split-upload-frame-fix-1";
 
-import { handleFile } from "./file-validation.js?v=20261210-split-frame-visibility-1";
+import { handleFile } from "./file-validation.js?v=20261210-split-upload-frame-fix-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-split-frame-visibility-1";
+} from "./template.js?v=20261210-split-upload-frame-fix-1";
 
 import {
   addCustomFont,
