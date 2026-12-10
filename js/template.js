@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261210-solid-color-split-frame-1";
+} from "./state.js?v=20261210-themed-frame-color-1";
 
 // ======================================
 // 1. 저장소 설정
@@ -421,6 +421,7 @@ export async function loadTemplate(id) {
 
     $("frameType").value = state.frameType;
     $("frameColor").value = state.frameColor;
+    $("frameColorControls").hidden = !state.frameType || state.frameType === "none";
     $("frameWidth").value = String(state.frameWidth);
     $("frameWidthValue").textContent = String(state.frameWidth);
     $("solidFrameControls").hidden = state.frameType !== "solid";

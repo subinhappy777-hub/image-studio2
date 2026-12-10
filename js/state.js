@@ -581,7 +581,7 @@ function drawBackground() {
   const splitFrameActive = [2, 4, 6, 9].includes(state.splitLayout) &&
     state.frameType && state.frameType !== "none";
   ctx.fillStyle = splitFrameActive
-    ? state.frameType === "solid" ? (state.frameColor || "#f472b6") : "#000000"
+    ? (state.frameColor || "#f472b6")
     : state.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
@@ -1321,7 +1321,7 @@ function drawFrameContent() {
       h - lineWidth
     );
   } else if (type === "heart") {
-    ctx.strokeStyle = "#ff7eb6";
+    ctx.strokeStyle = state.frameColor || "#ff7eb6";
     ctx.lineWidth = unit * 0.025;
     ctx.strokeRect(
       margin,
@@ -1342,9 +1342,9 @@ function drawFrameContent() {
       ctx.fillText(hearts[i % hearts.length], x, h - margin);
     }
   } else if (type === "sparkle") {
-    ctx.strokeStyle = "#ffe58f";
+    ctx.strokeStyle = state.frameColor || "#ffe58f";
     ctx.lineWidth = unit * 0.018;
-    ctx.shadowColor = "#fff1a8";
+    ctx.shadowColor = state.frameColor || "#fff1a8";
     ctx.shadowBlur = unit * 0.025;
 
     ctx.strokeRect(
@@ -1365,7 +1365,7 @@ function drawFrameContent() {
       ctx.fillText("✨", x, h - margin);
     }
   } else if (type === "lace") {
-    ctx.strokeStyle = "#ffb6d5";
+    ctx.strokeStyle = state.frameColor || "#ffb6d5";
     ctx.lineWidth = unit * 0.035;
 
     ctx.strokeRect(
@@ -1416,13 +1416,7 @@ function drawFrameContent() {
       h - bottom / 2
     );
   } else if (type === "y2k") {
-    const gradient = ctx.createLinearGradient(0, 0, w, h);
-
-    gradient.addColorStop(0, "#8be9ff");
-    gradient.addColorStop(0.5, "#d8a8ff");
-    gradient.addColorStop(1, "#ff9acb");
-
-    ctx.strokeStyle = gradient;
+    ctx.strokeStyle = state.frameColor || "#d8a8ff";
     ctx.lineWidth = unit * 0.045;
 
     ctx.strokeRect(

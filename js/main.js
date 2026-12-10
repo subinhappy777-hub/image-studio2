@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261210-solid-color-split-frame-1";
+} from "./state.js?v=20261210-themed-frame-color-1";
 
-import { handleFile } from "./file-validation.js?v=20261210-solid-color-split-frame-1";
+import { handleFile } from "./file-validation.js?v=20261210-themed-frame-color-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261210-solid-color-split-frame-1";
+} from "./template.js?v=20261210-themed-frame-color-1";
 
 import {
   addCustomFont,
@@ -1025,6 +1025,7 @@ $("frameType").addEventListener("change", e => {
 });
 
 function updateFrameControls() {
+  $("frameColorControls").hidden = !state.frameType || state.frameType === "none";
   $("solidFrameControls").hidden = state.frameType !== "solid";
 }
 
