@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>짤·카드 스튜디오</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-vertical-strip-layout-2">
+  <link rel="stylesheet" href="./style.css?v=20261211-canvas-size-slider-1">
   <!-- 다운로드 폰트 추가 (구글 폰트) -->
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Gothic:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -108,6 +108,10 @@
 
         <div class="zoom">
           <button id="zoomOutBtn" type="button" aria-label="축소">−</button>
+          <label class="zoom-size-control" for="canvasSizeSlider">
+            <span>캔버스 크기</span>
+            <input id="canvasSizeSlider" type="range" min="25" max="150" step="5" value="100" aria-label="캔버스 표시 크기">
+          </label>
           <span id="zoomLabel">100%</span>
           <button id="zoomInBtn" type="button" aria-label="확대">＋</button>
         </div>
@@ -414,7 +418,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261211-vertical-strip-layout-2"></script>
+  <script type="module" src="./js/main.js?v=20261211-canvas-size-slider-1"></script>
 
 </body>
 

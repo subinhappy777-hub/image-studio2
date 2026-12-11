@@ -136,6 +136,8 @@ export function updateCanvasSize() {
 
   document.getElementById("zoomLabel").textContent =
     `${Math.round(state.zoomLevel * 100)}%`;
+  const sizeSlider = document.getElementById("canvasSizeSlider");
+  if (sizeSlider) sizeSlider.value = String(Math.round(state.zoomLevel * 100));
 
   render();
 }

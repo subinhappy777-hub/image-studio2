@@ -234,7 +234,7 @@ canvas {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   padding: 13px;
 }
 
@@ -250,6 +250,25 @@ canvas {
   min-width: 45px;
   text-align: center;
   font-size: 13px;
+}
+
+.zoom .zoom-size-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: clamp(130px, 22vw, 220px);
+  color: #334155;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.zoom .zoom-size-control span {
+  min-width: 0;
+}
+
+.zoom .zoom-size-control input {
+  min-width: 50px;
+  margin: 0;
 }
 
 /* ======================================
@@ -704,6 +723,17 @@ hr.divider {
     min-height: 0;
     padding: 8px;
     overflow: hidden;
+  }
+
+  .zoom {
+    gap: 8px;
+    padding: 7px 5px;
+  }
+
+  .zoom .zoom-size-control {
+    width: min(38vw, 175px);
+    gap: 5px;
+    font-size: 11px;
   }
 
   #canvasContainer,

@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-vertical-strip-layout-2";
+} from "./state.js?v=20261211-canvas-size-slider-1";
 
 // ======================================
 // 1. 저장소 설정

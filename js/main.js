@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-vertical-strip-layout-2";
+} from "./state.js?v=20261211-canvas-size-slider-1";
 
-import { handleFile } from "./file-validation.js?v=20261211-vertical-strip-layout-2";
+import { handleFile } from "./file-validation.js?v=20261211-canvas-size-slider-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-vertical-strip-layout-2";
+} from "./template.js?v=20261211-canvas-size-slider-1";
 
 import {
   addCustomFont,
@@ -1289,17 +1289,18 @@ $("aspectRatio").addEventListener("change", e => {
 });
 
 $("zoomInBtn").addEventListener("click", () => {
-  if (state.zoomLevel < 2.0) {
-    state.zoomLevel += 0.1;
-    updateCanvasSize();
-  }
+  state.zoomLevel = Math.min(1.5, Math.round((state.zoomLevel + 0.1) * 100) / 100);
+  updateCanvasSize();
 });
 
 $("zoomOutBtn").addEventListener("click", () => {
-  if (state.zoomLevel > 0.5) {
-    state.zoomLevel -= 0.1;
-    updateCanvasSize();
-  }
+  state.zoomLevel = Math.max(0.25, Math.round((state.zoomLevel - 0.1) * 100) / 100);
+  updateCanvasSize();
+});
+
+$("canvasSizeSlider").addEventListener("input", e => {
+  state.zoomLevel = Number(e.target.value) / 100;
+  updateCanvasSize();
 });
 
 // ======================================

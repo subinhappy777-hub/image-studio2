@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-vertical-strip-layout-2";
+} from "./state.js?v=20261211-canvas-size-slider-1";
 
 // ======================================
 // 1. 파일 형식 확인
