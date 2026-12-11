@@ -987,6 +987,316 @@ function drawGlitterStroke(stroke) {
 
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = Math.max(1, sparkleRadius * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(sx - length, sy);
+      ctx.lineTo(sx + length, sy);
+      ctx.moveTo(sx, sy - length);
+      ctx.lineTo(sx, sy + length);
+      ctx.stroke();
+    }
+  };
+
+  let previous = null;
+  let travelled = 0;
+  const spacing = Math.max(4, size * 0.7);
+  let particleIndex = 0;
+
+  for (const current of pixelPoints) {
+    if (!previous) {
+      previous = current;
+      drawSparkle(
+        current.x,
+        current.y,
+        Math.max(1.5, size * 0.18),
+        particleIndex++
+      );
+      continue;
+    }
+
+    const dx = current.x - previous.x;
+    const dy = current.y - previous.y;
+    const length = Math.hypot(dx, dy);
+    if (length === 0) continue;
+
+    let distance = spacing - travelled;
+    while (distance <= length) {
+      const ratio = distance / length;
+      const x = previous.x + dx * ratio;
+      const y = previous.y + dy * ratio;
+      const sparkleRadius =
+        Math.max(1.5, size * 0.18) *
+        (0.6 + glitterRandom(particleIndex + 10));
+
+      drawSparkle(x, y, sparkleRadius, particleIndex * 7 + 3);
+      particleIndex++;
+      distance += spacing;
+    }
+
+    travelled = (travelled + length) % spacing;
+    previous = current;
+  }
+
+  ctx.restore();
+}
+function drawStrokes() {
+  for (const stroke of state.drawings) {
+    if (!stroke.points || stroke.points.length === 0) continue;
+
+    if (stroke.type === "glitter") {
+      drawGlitterStroke(stroke);
+      continue;
+    }
+
+    ctx.save();
+    ctx.beginPath();
+
+    if (stroke.shape) {
+      const xs = stroke.points.map(point => point.x * canvas.width / 100);
+      const ys = stroke.points.map(point => point.y * canvas.height / 100);
+      const left = Math.min(...xs);
+      const right = Math.max(...xs);
+      const top = Math.min(...ys);
+      const bottom = Math.max(...ys);
+      const width = right - left;
+      const height = bottom - top;
+
+      if (stroke.shape.type === "line") {
+        const first = stroke.points[0];
+        const last = stroke.points[stroke.points.length - 1];
+        ctx.moveTo(first.x * canvas.width / 100, first.y * canvas.height / 100);
+        ctx.lineTo(last.x * canvas.width / 100, last.y * canvas.height / 100);
+      } else if (stroke.shape.type === "rectangle") {
+        ctx.rect(left, top, width, height);
+      } else if (stroke.shape.type === "ellipse") {
+        ctx.ellipse(left + width / 2, top + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);
+      } else if (stroke.shape.type === "triangle") {
+        ctx.moveTo(left + width / 2, top);
+        ctx.lineTo(right, bottom);
+        ctx.lineTo(left, bottom);
+        ctx.closePath();
+      }
+    } else {
+      stroke.points.forEach((point, index) => {
+        const x = point.x * canvas.width / 100;
+        const y = point.y * canvas.height / 100;
+
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      if (stroke.points.length === 1) {
+        const p = stroke.points[0];
+        ctx.lineTo(
+          p.x * canvas.width / 100 + 0.01,
+          p.y * canvas.height / 100 + 0.01
+        );
+      }
+    }
+
+    ctx.lineWidth = stroke.size;
+
+    let strokeStyle = stroke.color;
+    if (stroke.gradient && (Array.isArray(stroke.gradientStops) ? stroke.gradientStops.length >= 2 : stroke.colorEnd)) {
+      const points = stroke.points.map(point => ({
+        x: point.x * canvas.width / 100,
+        y: point.y * canvas.height / 100
+      }));
+      const bounds = points.reduce((box, point) => ({
+        left: Math.min(box.left, point.x),
+        right: Math.max(box.right, point.x),
+        top: Math.min(box.top, point.y),
+        bottom: Math.max(box.bottom, point.y)
+      }), {
+        left: Infinity,
+        right: -Infinity,
+        top: Infinity,
+        bottom: -Infinity
+      });
+      const centerX = (bounds.left + bounds.right) / 2;
+      const centerY = (bounds.top + bounds.bottom) / 2;
+      const radius = Math.max(
+        1,
+        Math.hypot(bounds.right - bounds.left, bounds.bottom - bounds.top) / 2
+      );
+      const angle = (Number(stroke.gradientAngle) || 0) * Math.PI / 180;
+      const offsetX = Math.cos(angle) * radius;
+      const offsetY = Math.sin(angle) * radius;
+      const gradient = ctx.createLinearGradient(
+        centerX - offsetX,
+        centerY - offsetY,
+        centerX + offsetX,
+        centerY + offsetY
+      );
+      const stops = Array.isArray(stroke.gradientStops) && stroke.gradientStops.length >= 2
+        ? stroke.gradientStops.slice().sort((a, b) => a.position - b.position)
+        : [{position: 0, color: stroke.color}, {position: 100, color: stroke.colorEnd}];
+      stops.forEach(stop => gradient.addColorStop(
+        Math.max(0, Math.min(1, stop.position / 100)),
+        stop.color
+      ));
+      strokeStyle = gradient;
+    }
+
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (stroke.type === "highlighter") {
+      ctx.globalAlpha = 0.4;
+    }
+
+    if (stroke.type === "neon") {
+      ctx.shadowColor = stroke.color;
+      ctx.shadowBlur = stroke.size * 2;
+    }
+
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// ======================================
+// 11. 텍스트 렌더링
+// 실제 측정된 텍스트 레이아웃 사용
+// ======================================
+
+function drawTexts() {
+  for (const text of state.texts) {
+    if (state.inlineEditingTextId === text.id) continue;
+
+    ctx.save();
+
+    // 텍스트 크기와 줄바꿈 정보를 한 번에 계산
+    const layout = measureTextLayout(text);
+
+    const fontFamily = text.fontFamily || "sans-serif";
+    const fontWeight = text.bold ? "bold" : "normal";
+
+    // 측정 함수와 동일한 글꼴 설정
+    ctx.font =
+      `${fontWeight} ${layout.fontSize}px ${fontFamily}`;
+
+    ctx.fillStyle = text.color || "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // 글자 외곽선
+    ctx.strokeStyle = "#0008";
+    ctx.lineWidth = 3;
+
+    // 텍스트의 중심 위치
+    const centerX = layout.centerX;
+
+    // ★ lineMetrics의 y를 그대로 사용 (측정=렌더링 일치)
+    layout.lines.forEach((line, index) => {
+      const y = layout.lineMetrics[index]
+        ? layout.lineMetrics[index].y
+        : layout.centerY;
+
+      ctx.strokeText(line, centerX, y);
+      ctx.fillText(line, centerX, y);
+    });
+
+    ctx.restore();
+  }
+}
+
+// ======================================
+// 12. 스티커 렌더링
+// ======================================
+
+const stickerImageCache = new Map();
+
+function getStickerImage(src) {
+  if (!src) return null;
+
+  if (stickerImageCache.has(src)) {
+    return stickerImageCache.get(src);
+  }
+
+  const img = new Image();
+
+  img.onload = () => {
+    render();
+  };
+
+  img.onerror = () => {
+    console.error("스티커 이미지 로드 실패:", src);
+  };
+
+  stickerImageCache.set(src, img);
+  img.src = src;
+
+  return img;
+}
+
+function drawStickers({ compensateDisplayScale = true } = {}) {
+  const displayScaleX = Math.max(0.01, Number(state.canvasWidthScale) || 1);
+  const displayScaleY = Math.max(0.01, Number(state.canvasHeightScale) || 1);
+
+  for (const sticker of state.stickers) {
+    if (!sticker) continue;
+
+    ctx.save();
+
+    const x = (Number(sticker.x) || 0) * canvas.width / 100;
+    const y = (Number(sticker.y) || 0) * canvas.height / 100;
+    const size = Number(sticker.size) || 120;
+
+    // 캔버스의 CSS 가로·세로 크기 조절은 편집 화면만 늘입니다.
+    // 스티커는 역비율을 먼저 적용해 화면에서 원래 크기와 비율을 유지합니다.
+    ctx.translate(x, y);
+
+    if (compensateDisplayScale) {
+      ctx.scale(1 / displayScaleX, 1 / displayScaleY);
+    }
+
+    const rotation =
+      (Number(sticker.rotation) || 0) * Math.PI / 180;
+
+    ctx.rotate(rotation);
+
+    if (
+      sticker.kind === "image" ||
+      sticker.type === "custom" ||
+      sticker.type === "image"
+    ) {
+      const img = getStickerImage(sticker.src);
+
+      if (img && img.complete && img.naturalWidth > 0) {
+        const ratio = Math.min(
+          size / img.naturalWidth,
+          size / img.naturalHeight
+        );
+
+        const width = img.naturalWidth * ratio;
+        const height = img.naturalHeight * ratio;
+
+        ctx.drawImage(
+          img,
+          -width / 2,
+          -height / 2,
+          width,
+          height
+        );
+      }
+    } else if (
+      sticker.kind === "speech" ||
+      sticker.type === "speech"
+    ) {
+      const message = sticker.text || sticker.emoji || "💬";
+
+      ctx.font = `bold ${size * 0.2}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const textWidth = ctx.measureText(message).width;
+      const padding = size * 0.2;
+      const boxWidth = textWidth + padding * 2;
+      const boxHeight = Math.max(size * 0.65, size * 0.5);
+      const shape = sticker.speechShape || "rounded";
+      const fill = sticker.speechFill || sticker.color || "white";
+
       const left = -boxWidth / 2, right = boxWidth / 2;
       const top = -boxHeight / 2, bottom = boxHeight / 2;
       const drawPath = (kind = shape) => {
@@ -996,54 +1306,47 @@ function drawGlitterStroke(stroke) {
             ctx.moveTo(-boxWidth*.48, 0);
             ctx.bezierCurveTo(-boxWidth*.58,-boxHeight*.58,boxWidth*.18,-boxHeight*.64,boxWidth*.46,-boxHeight*.24);
             ctx.bezierCurveTo(boxWidth*.66,boxHeight*.12,boxWidth*.38,boxHeight*.55,-boxWidth*.08,boxHeight*.48);
-            ctx.bezierCurveTo(-boxWidth*.5,boxHeight*.42,-boxWidth*.58,boxHeight*.14,-boxWidth*.48,0);
-            ctx.closePath();
+            ctx.bezierCurveTo(-boxWidth*.5,boxHeight*.42,-boxWidth*.58,boxHeight*.14,-boxWidth*.48,0);ctx.closePath();
           } else ctx.ellipse(0,0,boxWidth*.56,boxHeight*.68,0,0,Math.PI*2);
-        } else if (["bubble","bubble-left","bubble-right"].includes(kind)) {
-          const corner=Math.min(size*.15,boxHeight*.35), tailX=kind==="bubble-left"?left+boxWidth*.2:kind==="bubble-right"?right-boxWidth*.2:left+boxWidth*.28;
-          const tw=Math.min(size*.24,boxWidth*.32), th=size*.22;
-          ctx.moveTo(left+corner,top);ctx.lineTo(right-corner,top);ctx.quadraticCurveTo(right,top,right,top+corner);
-          ctx.lineTo(right,bottom-corner);ctx.quadraticCurveTo(right,bottom,right-corner,bottom);
-          ctx.lineTo(tailX+tw/2,bottom);ctx.quadraticCurveTo(tailX+tw*.35,bottom+th*.4,tailX,bottom+th);
-          ctx.quadraticCurveTo(tailX-tw*.3,bottom+th*.4,tailX-tw/2,bottom);
-          ctx.lineTo(left+corner,bottom);ctx.quadraticCurveTo(left,bottom,left,bottom-corner);
+        } else if (["bubble", "bubble-left", "bubble-right"].includes(kind)) {
+          const corner=Math.min(size*.15,boxHeight*.35),tailX=kind==="bubble-left"?left+boxWidth*.2:kind==="bubble-right"?right-boxWidth*.2:left+boxWidth*.28;
+          const tw=Math.min(size*.24,boxWidth*.32),th=size*.22;
+          ctx.moveTo(left+corner,top);ctx.lineTo(right-corner,top);ctx.quadraticCurveTo(right,top,right,top+corner);ctx.lineTo(right,bottom-corner);
+          ctx.quadraticCurveTo(right,bottom,right-corner,bottom);ctx.lineTo(tailX+tw/2,bottom);ctx.quadraticCurveTo(tailX+tw*.35,bottom+th*.4,tailX,bottom+th);
+          ctx.quadraticCurveTo(tailX-tw*.3,bottom+th*.4,tailX-tw/2,bottom);ctx.lineTo(left+corner,bottom);ctx.quadraticCurveTo(left,bottom,left,bottom-corner);
           ctx.lineTo(left,top+corner);ctx.quadraticCurveTo(left,top,left+corner,top);ctx.closePath();
         } else if (kind==="hand-bubble") {
-          ctx.moveTo(-boxWidth*.48,-boxHeight*.04);
-          ctx.bezierCurveTo(-boxWidth*.58,-boxHeight*.62,boxWidth*.2,-boxHeight*.68,boxWidth*.45,-boxHeight*.25);
-          ctx.bezierCurveTo(boxWidth*.68,boxHeight*.15,boxWidth*.33,boxHeight*.54,-boxWidth*.05,boxHeight*.48);
-          ctx.lineTo(-boxWidth*.3,boxHeight*.42);ctx.lineTo(-boxWidth*.49,boxHeight*.67);ctx.lineTo(-boxWidth*.46,boxHeight*.34);
-          ctx.bezierCurveTo(-boxWidth*.58,boxHeight*.18,-boxWidth*.55,0,-boxWidth*.48,-boxHeight*.04);ctx.closePath();
+          ctx.moveTo(-boxWidth*.48,-boxHeight*.04);ctx.bezierCurveTo(-boxWidth*.58,-boxHeight*.62,boxWidth*.2,-boxHeight*.68,boxWidth*.45,-boxHeight*.25);
+          ctx.bezierCurveTo(boxWidth*.68,boxHeight*.15,boxWidth*.33,boxHeight*.54,-boxWidth*.05,boxHeight*.48);ctx.lineTo(-boxWidth*.3,boxHeight*.42);
+          ctx.lineTo(-boxWidth*.49,boxHeight*.67);ctx.lineTo(-boxWidth*.46,boxHeight*.34);ctx.bezierCurveTo(-boxWidth*.58,boxHeight*.18,-boxWidth*.55,0,-boxWidth*.48,-boxHeight*.04);ctx.closePath();
         } else if (kind==="hexagon") {
-          ctx.moveTo(-boxWidth*.36,top);ctx.lineTo(boxWidth*.28,top);ctx.lineTo(right,-boxHeight*.08);
-          ctx.lineTo(boxWidth*.72,boxHeight*.25);ctx.lineTo(boxWidth*.84,boxHeight*.38);ctx.lineTo(boxWidth*.55,boxHeight*.34);
-          ctx.lineTo(boxWidth*.38,bottom);ctx.lineTo(-boxWidth*.34,bottom);ctx.lineTo(left,boxHeight*.12);ctx.closePath();
+          ctx.moveTo(-boxWidth*.36,top);ctx.lineTo(boxWidth*.28,top);ctx.lineTo(right,-boxHeight*.08);ctx.lineTo(boxWidth*.72,boxHeight*.25);
+          ctx.lineTo(boxWidth*.84,boxHeight*.38);ctx.lineTo(boxWidth*.55,boxHeight*.34);ctx.lineTo(boxWidth*.38,bottom);ctx.lineTo(-boxWidth*.34,bottom);ctx.lineTo(left,boxHeight*.12);ctx.closePath();
         } else if (kind==="burst") {
-          for(let i=0;i<24;i++){const angle=-Math.PI/2+i*Math.PI/12, r=i%2?0.78:1, x=Math.cos(angle)*boxWidth*.58*r, y=Math.sin(angle)*boxHeight*.78*r; if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();
+          for(let i=0;i<24;i++){const angle=-Math.PI/2+i*Math.PI/12,r=i%2?0.78:1,x=Math.cos(angle)*boxWidth*.58*r,y=Math.sin(angle)*boxHeight*.78*r;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();
         } else if (kind==="thought") ctx.ellipse(0,-size*.035,boxWidth*.52,boxHeight*.59,0,0,Math.PI*2);
+        else if (kind==="double-rectangle") ctx.rect(left,top,boxWidth,boxHeight);
         else ctx.roundRect(left,top,boxWidth,boxHeight,size*.15);
       };
       const paintPath = (kind = shape, fillShape = true) => {
         drawPath(kind);
-        if(fillShape && fill!=="none"){ctx.fillStyle=fill==="white"?"#ffffff":fill;ctx.fill();}
+        if(fillShape&&fill!=="none"){ctx.fillStyle=fill==="white"?"#ffffff":fill;ctx.fill();}
         if(sticker.speechOutline===true){ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();}
       };
       paintPath();
       if(shape==="thought"){
         for(const dot of [{x:boxWidth*.3,y:boxHeight*.64,r:size*.065},{x:boxWidth*.43,y:boxHeight*.82,r:size*.04}]){
-          ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);
-          if(fill!=="none"){ctx.fillStyle=fill==="white"?"#ffffff":fill;ctx.fill();}
+          ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);if(fill!=="none"){ctx.fillStyle=fill==="white"?"#ffffff":fill;ctx.fill();}
           if(sticker.speechOutline===true){ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();}
         }
       }
       if(shape==="double-rectangle"&&sticker.speechOutline===true){
-        ctx.save();ctx.translate(size*.035,size*.045);ctx.scale(.94,.88);drawPath("double-rectangle");
-        ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();ctx.restore();
+        ctx.save();ctx.translate(size*.035,size*.045);ctx.scale(.94,.88);drawPath("double-rectangle");ctx.strokeStyle=sticker.speechOutlineColor||"#111827";
+        ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();ctx.restore();
       }
       if(shape==="oval-accent"&&sticker.speechOutline===true){
-        ctx.beginPath();ctx.arc(0,0,boxWidth*.62,Math.PI*1.08,Math.PI*1.38);
-        ctx.moveTo(boxWidth*.45,boxHeight*.4);ctx.arc(0,0,boxWidth*.62,Math.PI*.17,Math.PI*.38);
-        ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,boxWidth*.62,Math.PI*1.08,Math.PI*1.38);ctx.moveTo(boxWidth*.45,boxHeight*.4);
+        ctx.arc(0,0,boxWidth*.62,Math.PI*.17,Math.PI*.38);ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();
       }
 
       ctx.fillStyle = sticker.textColor || "#333333";
