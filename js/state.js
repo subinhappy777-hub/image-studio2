@@ -1360,8 +1360,7 @@ function drawStickers({ compensateDisplayScale = true } = {}) {
         }
       }
       if(shape==="double-rectangle"&&sticker.speechOutline===true){
-        ctx.save();ctx.translate(size*.035,size*.045);ctx.scale(.94,.88);drawPath("double-rectangle");ctx.strokeStyle=sticker.speechOutlineColor||"#111827";
-        ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();ctx.restore();
+        ctx.save();ctx.translate(size*.035,size*.045);ctx.scale(.94,.88);drawPath("double-rectangle");strokeSpeechOutline();ctx.restore();
       }
       if(shape==="oval-accent"&&sticker.speechOutline===true){
         ctx.beginPath();ctx.arc(0,0,boxWidth*.62,Math.PI*1.08,Math.PI*1.38);ctx.moveTo(boxWidth*.45,boxHeight*.4);
@@ -1369,7 +1368,7 @@ function drawStickers({ compensateDisplayScale = true } = {}) {
       }
 
       ctx.save();
-      ctx.fillStyle = sticker.textColor || (fill === "none" ? "#ffffff" : "#333333");
+      ctx.fillStyle = fill === "none" ? "#ffffff" : (sticker.textColor || "#333333");
       if (fill === "none" && !sticker.textColor) {
         ctx.shadowColor = "rgba(15, 23, 42, 0.95)";
         ctx.shadowBlur = Math.max(3, size * 0.08);
