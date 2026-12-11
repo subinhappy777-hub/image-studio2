@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-speech-shapes-3";
+} from "./state.js?v=20261211-image-state-singleton-1";
 
-import { handleFile } from "./file-validation.js?v=20261211-speech-shapes-3";
+import { handleFile } from "./file-validation.js?v=20261211-image-state-singleton-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-speech-shapes-3";
+} from "./template.js?v=20261211-image-state-singleton-1";
 
 import {
   addCustomFont,
@@ -134,6 +134,7 @@ let draggingGradientStopId = null;
 function snapshot() {
   return {
     aspectRatio: state.aspectRatio,
+    image: state.image,
 
     texts: structuredClone(state.texts),
     drawings: structuredClone(state.drawings),
@@ -1973,13 +1974,42 @@ function setLayout(layout) {
 
   remember();
 
-  state.splitLayout = layout;
-
-  state.splitImages = Array(9).fill(null);
-  state.splitImageTransforms = Array.from(
+  const wasSplit = isSplitMode();
+  const willSplit = [2, 4, 6, 9, 12, 13, 14].includes(layout);
+  state.splitImages ||= Array(9).fill(null);
+  state.splitImageTransforms ||= Array.from(
     { length: 9 },
     () => ({ x: 50, y: 50, scale: 1, scaleX: 1, scaleY: 1, rotation: 0 })
   );
+
+  if (!wasSplit && willSplit && state.image) {
+    state.splitImages[0] = state.image;
+    state.splitImageTransforms[0] = {
+      x: state.imageX ?? 50,
+      y: state.imageY ?? 50,
+      scale: state.imageScale ?? 1,
+      scaleX: state.imageScaleX ?? 1,
+      scaleY: state.imageScaleY ?? 1,
+      rotation: state.imageRotation ?? 0
+    };
+  } else if (wasSplit && !willSplit) {
+    const selectedIndex = Number.isInteger(selectedSplitSlotIndex)
+      && state.splitImages[selectedSplitSlotIndex]
+      ? selectedSplitSlotIndex
+      : state.splitImages.findIndex(Boolean);
+    if (selectedIndex >= 0) {
+      const transform = state.splitImageTransforms[selectedIndex] || {};
+      state.image = state.splitImages[selectedIndex];
+      state.imageX = transform.x ?? 50;
+      state.imageY = transform.y ?? 50;
+      state.imageScale = transform.scale ?? 1;
+      state.imageScaleX = transform.scaleX ?? 1;
+      state.imageScaleY = transform.scaleY ?? 1;
+      state.imageRotation = transform.rotation ?? 0;
+    }
+  }
+
+  state.splitLayout = layout;
   selectedSplitSlotIndex = null;
   state.selectedSplitImageIndex = null;
   state.imageSelected = false;
