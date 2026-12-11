@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-sticker-display-scale-5";
+} from "./state.js?v=20261211-sticker-display-scale-6";
 
-import { handleFile } from "./file-validation.js?v=20261211-sticker-display-scale-5";
+import { handleFile } from "./file-validation.js?v=20261211-sticker-display-scale-6";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-sticker-display-scale-5";
+} from "./template.js?v=20261211-sticker-display-scale-6";
 
 import {
   addCustomFont,
