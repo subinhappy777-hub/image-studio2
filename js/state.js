@@ -1574,4 +1574,3 @@ export function render(options = {}) {
   drawFrame();
   if (options.showControls !== false) drawImageSelectionControls();
 }
-
