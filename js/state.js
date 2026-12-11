@@ -581,7 +581,7 @@ function drawBackground() {
   const splitFrameActive = [2, 4, 6, 9].includes(state.splitLayout) &&
     state.frameType && state.frameType !== "none";
   ctx.fillStyle = splitFrameActive
-    ? state.frameType === "solid" ? (state.frameColor || "#f472b6") : "#ffffff"
+    ? (state.frameColor || "#f472b6")
     : state.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
@@ -598,9 +598,9 @@ function getSplitGeometry(index) {
   const framed = state.frameType && state.frameType !== "none";
   const unit = Math.min(width, height);
   const frameLine = unit * Math.max(1, Math.min(30, state.frameWidth || 8)) / 1000;
-  const insetX = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.045;
-  const insetY = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.045;
-  const gapX = !framed ? 10 : state.frameType === "solid" ? frameLine : width * 0.015;
+  const insetX = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.035;
+  const insetY = !framed ? 0 : state.frameType === "solid" ? frameLine * 3 : width * 0.035;
+  const gapX = !framed ? 10 : state.frameType === "solid" ? frameLine : width * 0.035;
   const gapY = gapX;
   const cellWidth = (width - insetX * 2 - gapX * (cols - 1)) / cols;
   const cellHeight = (height - insetY * 2 - gapY * (rows - 1)) / rows;
@@ -1469,78 +1469,65 @@ function drawSplitFrameGrid() {
   const height = canvas.height;
   const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
   const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
-  const inset = width * 0.045;
-  const gap = width * 0.015;
-  const cellWidth = (width - inset * 2 - gap * (cols - 1)) / cols;
-  const cellHeight = (height - inset * 2 - gap * (rows - 1)) / rows;
-  const right = inset + cols * cellWidth + (cols - 1) * gap;
-  const bottom = inset + rows * cellHeight + (rows - 1) * gap;
-  const color = state.frameColor || "#ffb6d5";
   const unit = Math.min(width, height);
+  const rail = width * 0.035;
   const frameStyles = {
-    heart: { line: 0.018, marks: ["💗", "💕", "💖"] },
-    sparkle: { line: 0.014, marks: ["✨", "✦", "✨"] },
-    lace: { line: 0.009, marks: [] },
-    polaroid: { line: 0.025, marks: ["♡"] },
-    y2k: { line: 0.02, marks: ["💿", "⭐", "💖", "🦋"] }
+    heart: ["💗", "💕", "💖", "💗"],
+    sparkle: ["☁️", "✨", "✦", "✨"],
+    lace: [],
+    polaroid: ["♡", "📸", "♡"],
+    y2k: ["💿", "⭐", "💖", "🦋"]
   };
-  const style = frameStyles[state.frameType] || frameStyles.lace;
-  const lineWidth = Math.max(2, unit * style.line);
-  const bowSize = Math.min(width / cols, height / rows) * 0.11;
-  const verticals = [inset];
-  const horizontals = [inset];
+  const marks = frameStyles[state.frameType] || frameStyles.lace;
+  const xRails = [rail / 2];
+  const yRails = [rail / 2];
+  const cellWidth = (width - rail * 2 - rail * (cols - 1)) / cols;
+  const cellHeight = (height - rail * 2 - rail * (rows - 1)) / rows;
 
   for (let col = 1; col < cols; col++) {
-    verticals.push(inset + col * cellWidth + (col - 0.5) * gap);
+    xRails.push(rail + col * cellWidth + (col - 0.5) * rail);
   }
-  verticals.push(right);
+  xRails.push(width - rail / 2);
   for (let row = 1; row < rows; row++) {
-    horizontals.push(inset + row * cellHeight + (row - 0.5) * gap);
+    yRails.push(rail + row * cellHeight + (row - 0.5) * rail);
   }
-  horizontals.push(bottom);
+  yRails.push(height - rail / 2);
 
   ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lineWidth;
-  ctx.lineCap = "round";
-  ctx.setLineDash([]);
-  verticals.forEach(x => {
-    ctx.beginPath();
-    ctx.moveTo(x, inset);
-    ctx.lineTo(x, bottom);
-    ctx.stroke();
-  });
-  horizontals.forEach(y => {
-    ctx.beginPath();
-    ctx.moveTo(inset, y);
-    ctx.lineTo(right, y);
-    ctx.stroke();
-  });
+  const markSize = Math.max(12, rail * 0.8);
+  const step = Math.max(markSize * 1.8, unit * 0.16);
   const drawMark = (x, y, index) => {
     if (state.frameType === "lace") {
-      drawLaceBow(x, y, bowSize, color, lineWidth);
+      drawLaceBow(x, y, rail * 1.5, "#ffffff", Math.max(2, rail * 0.09));
       return;
     }
     ctx.save();
-    ctx.font = `${bowSize * 0.72}px sans-serif`;
+    ctx.font = `${markSize}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(style.marks[index % style.marks.length], x, y);
+    ctx.fillText(marks[index % marks.length], x, y);
     ctx.restore();
   };
-  let markIndex = 0;
-  horizontals.forEach(y => verticals.forEach(x => drawMark(x, y, markIndex++)));
-  if (state.frameType !== "lace") {
-    for (let row = 0; row < horizontals.length; row++) {
-      for (let col = 0; col < verticals.length - 1; col++) {
-        drawMark((verticals[col] + verticals[col + 1]) / 2, horizontals[row], markIndex++);
-      }
+
+  if (state.frameType === "lace") {
+    yRails.forEach(y => xRails.forEach((x, index) => drawMark(x, y, index)));
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    const beadStep = Math.max(12, unit * 0.045);
+    for (let x = beadStep / 2; x < width; x += beadStep) {
+      yRails.forEach(y => {
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(1.5, rail * 0.045), 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
-    for (let col = 0; col < verticals.length; col++) {
-      for (let row = 0; row < horizontals.length - 1; row++) {
-        drawMark(verticals[col], (horizontals[row] + horizontals[row + 1]) / 2, markIndex++);
-      }
-    }
+  } else {
+    let index = 0;
+    yRails.forEach(y => {
+      for (let x = step / 2; x < width; x += step) drawMark(x, y, index++);
+    });
+    xRails.forEach(x => {
+      for (let y = step / 2; y < height; y += step) drawMark(x, y, index++);
+    });
   }
   ctx.restore();
 }

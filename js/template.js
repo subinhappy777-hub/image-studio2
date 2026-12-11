@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-continuous-grid-frame-1";
+} from "./state.js?v=20261211-frame-ribbon-grid-1";
 
 // ======================================
 // 1. 저장소 설정
