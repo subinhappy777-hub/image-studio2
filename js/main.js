@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-speech-shapes-2";
+} from "./state.js?v=20261211-speech-shapes-3";
 
-import { handleFile } from "./file-validation.js?v=20261211-speech-shapes-2";
+import { handleFile } from "./file-validation.js?v=20261211-speech-shapes-3";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-speech-shapes-2";
+} from "./template.js?v=20261211-speech-shapes-3";
 
 import {
   addCustomFont,
