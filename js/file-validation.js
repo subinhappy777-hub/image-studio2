@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-canvas-percent-input-1";
+} from "./state.js?v=20261211-cut-count-labels-1";
 
 // ======================================
 // 1. 파일 형식 확인

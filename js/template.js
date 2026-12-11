@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-canvas-percent-input-1";
+} from "./state.js?v=20261211-cut-count-labels-1";
 
 // ======================================
 // 1. 저장소 설정

@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-canvas-percent-input-1";
+} from "./state.js?v=20261211-cut-count-labels-1";
 
-import { handleFile } from "./file-validation.js?v=20261211-canvas-percent-input-1";
+import { handleFile } from "./file-validation.js?v=20261211-cut-count-labels-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-canvas-percent-input-1";
+} from "./template.js?v=20261211-cut-count-labels-1";
 
 import {
   addCustomFont,
@@ -976,7 +976,7 @@ function syncImageScaleControl() {
   const splitIndex = getSelectedSplitImageIndex();
   const hasSplitSelection = splitIndex !== null;
   const hasImage = hasSplitSelection || (!isSplitMode() && !!state.image);
-  const slotLabel = hasSplitSelection ? `${selectedSplitSlotIndex + 1}번 칸 ` : "";
+  const slotLabel = hasSplitSelection ? `${selectedSplitSlotIndex + 1}컷 ` : "";
 
   $("imageScale").disabled = !hasImage;
   $("imageScale").value = String(Math.round(getSelectedImageScale() * 100));
@@ -1983,7 +1983,7 @@ function setLayout(layout) {
 
   setStatus([12, 13, 14].includes(layout)
     ? `세로 ${layout - 10}컷 사진 스트립으로 변경했습니다.`
-    : `${layout}칸 사진 분할 레이아웃으로 변경했습니다.`);
+    : `${layout}컷 레이아웃으로 변경했습니다.`);
 }
 
 function getSplitSlotAt(point) {
@@ -2074,7 +2074,7 @@ function syncSplitLayoutUI() {
     const slotIndex = Number(btn.dataset.slot);
     btn.hidden = slotIndex >= getSplitSlotCount(layout);
     btn.textContent = "＋";
-    btn.setAttribute("aria-label", `${slotIndex + 1}번 칸에 사진 추가`);
+    btn.setAttribute("aria-label", `${slotIndex + 1}컷에 사진 추가`);
     btn.classList.toggle("selected", slotIndex === selectedSplitSlotIndex);
     btn.classList.toggle("filled", !!state.splitImages[slotIndex]);
   });

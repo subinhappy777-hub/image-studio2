@@ -904,7 +904,7 @@ hr.divider {
 .split-overlay {
   position: absolute;
   inset: 0;
-  display: none; /* JS에서 2/4등분 시 grid로 변경 */
+  display: none; /* JS에서 분할 컷 선택 시 grid로 변경 */
   pointer-events: none; /* 기본적으로 클릭 통과 (버튼만 클릭되게) */
 }
 
@@ -931,21 +931,21 @@ hr.divider {
   color: #1d4ed8;
 }
 
-/* 4등분 모드일 때 버튼을 2x2 그리드로 배치 */
+/* 4컷 모드일 때 버튼을 2x2 그리드로 배치 */
 .split-overlay.mode-4 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
 }
 
-/* 2등분 모드일 때 버튼을 1x2 그리드로 배치 */
+/* 2컷 모드일 때 버튼을 1x2 그리드로 배치 */
 .split-overlay.mode-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr;
 }
 
-/* 9등분 모드일 때 버튼을 3x3 그리드로 배치 */
+/* 9컷 모드일 때 버튼을 3x3 그리드로 배치 */
 .split-overlay.mode-9 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

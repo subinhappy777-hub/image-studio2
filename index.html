@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>짤·카드 스튜디오</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-canvas-percent-input-1">
+  <link rel="stylesheet" href="./style.css?v=20261211-cut-count-labels-1">
   <!-- 다운로드 폰트 추가 (구글 폰트) -->
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Gothic:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -93,15 +93,15 @@
 
             <!-- 사진 분할 모드일 때 캔버스 위에 겹쳐질 버튼들 -->
             <div id="splitOverlay" class="split-overlay">
-              <button class="split-zone-btn" data-slot="0" type="button" aria-label="1번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="1" type="button" aria-label="2번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="2" type="button" aria-label="3번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="3" type="button" aria-label="4번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="4" type="button" aria-label="5번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="5" type="button" aria-label="6번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="6" type="button" aria-label="7번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="7" type="button" aria-label="8번 칸에 사진 추가">＋</button>
-              <button class="split-zone-btn" data-slot="8" type="button" aria-label="9번 칸에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="0" type="button" aria-label="1컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="1" type="button" aria-label="2컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="2" type="button" aria-label="3컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="3" type="button" aria-label="4컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="4" type="button" aria-label="5컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="5" type="button" aria-label="6컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="6" type="button" aria-label="7컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="7" type="button" aria-label="8컷에 사진 추가">＋</button>
+              <button class="split-zone-btn" data-slot="8" type="button" aria-label="9컷에 사진 추가">＋</button>
             </div>
           </div>
         </div>
@@ -280,11 +280,11 @@
           <!-- 사진 분할 레이아웃 기능 -->
           <h3>사진 분할 레이아웃</h3>
           <div class="split-buttons">
-            <button id="layout1Btn" class="secondary" type="button" style="flex:1; background:#bfdbfe;">1칸 (기본)</button>
-            <button id="layout2Btn" class="secondary" type="button" style="flex:1;">2등분</button>
-            <button id="layout4Btn" class="secondary" type="button" style="flex:1;">4등분</button>
-            <button id="layout6Btn" class="secondary" type="button" style="flex:1;">6등분</button>
-            <button id="layout9Btn" class="secondary" type="button" style="flex:1;">9등분</button>
+            <button id="layout1Btn" class="secondary" type="button" style="flex:1; background:#bfdbfe;">1컷</button>
+            <button id="layout2Btn" class="secondary" type="button" style="flex:1;">2컷</button>
+            <button id="layout4Btn" class="secondary" type="button" style="flex:1;">4컷</button>
+            <button id="layout6Btn" class="secondary" type="button" style="flex:1;">6컷</button>
+            <button id="layout9Btn" class="secondary" type="button" style="flex:1;">9컷</button>
           </div>
           <label>세로 사진 스트립 (최대 4컷)</label>
           <div class="split-buttons vertical-layouts">
@@ -426,7 +426,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261211-canvas-percent-input-1"></script>
+  <script type="module" src="./js/main.js?v=20261211-cut-count-labels-1"></script>
 
 </body>
 
