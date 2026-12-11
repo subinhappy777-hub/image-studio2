@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-cut-count-labels-1";
+} from "./state.js?v=20261211-speech-shapes-4";
 
-import { handleFile } from "./file-validation.js?v=20261211-cut-count-labels-1";
+import { handleFile } from "./file-validation.js?v=20261211-speech-shapes-4";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-cut-count-labels-1";
+} from "./template.js?v=20261211-speech-shapes-4";
 
 import {
   addCustomFont,
@@ -680,7 +680,11 @@ function pickSticker(x, y) {
       halfWidth = Math.max(halfWidth, (textWidth + size * 0.4) / 2);
       halfHeight = Math.max(halfHeight, size * 0.4);
       if ((sticker.speechShape || "rounded") === "circle") {
-        halfWidth = halfHeight = Math.max(halfWidth, halfHeight);
+        halfWidth *= 1.12;
+        halfHeight *= 0.9;
+      } else if ((sticker.speechShape || "rounded") === "bubble") {
+        halfWidth += size * 0.04;
+        halfHeight += size * 0.2;
       }
     }
 
@@ -2244,3 +2248,4 @@ restoreCustomFonts();
 window.addEventListener("resize", updateCanvasSize);
 
 updateCanvasSize();
+
