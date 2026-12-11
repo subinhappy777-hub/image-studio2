@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-speech-shapes-4";
+} from "./state.js?v=20261211-sticker-display-scale-5";
 
-import { handleFile } from "./file-validation.js?v=20261211-speech-shapes-4";
+import { handleFile } from "./file-validation.js?v=20261211-sticker-display-scale-5";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-speech-shapes-4";
+} from "./template.js?v=20261211-sticker-display-scale-5";
 
 import {
   addCustomFont,
@@ -690,8 +690,9 @@ function pickSticker(x, y) {
 
     // 클릭 좌표를 스티커 회전의 역방향으로 회전
     const rad = -(Number(sticker.rotation) || 0) * Math.PI / 180;
-    const dx = px - cx;
-    const dy = py - cy;
+    // 화면에서 비율을 보정해 그린 스티커와 히트박스 좌표를 일치시킵니다.
+    const dx = (px - cx) * (Number(state.canvasWidthScale) || 1);
+    const dy = (py - cy) * (Number(state.canvasHeightScale) || 1);
     const localX = dx * Math.cos(rad) - dy * Math.sin(rad);
     const localY = dx * Math.sin(rad) + dy * Math.cos(rad);
 
@@ -1887,7 +1888,7 @@ function closeOutputFormatMenu() {
 
 function downloadCanvas(format) {
   closeInlineTextEditor();
-  render({ showControls: false });
+  render({ showControls: false, compensateStickerDisplayScale: false });
 
   const ext =
     format === "image/jpeg"
@@ -2185,7 +2186,7 @@ function setPreviewMode(mode) {
 async function updatePreviewImage() {
   closeInlineTextEditor();
   const requestId = ++previewRequestId;
-  render({ showControls: false });
+  render({ showControls: false, compensateStickerDisplayScale: false });
   let blob;
   try {
     blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
