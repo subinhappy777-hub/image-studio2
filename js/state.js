@@ -37,6 +37,23 @@ export const state = {
   splitImageTransforms: Array.from({ length: 9 }, () => ({ x: 50, y: 50, scale: 1, scaleX: 1, scaleY: 1, rotation: 0 }))
 };
 
+function isSplitLayout(layout) {
+  return [2, 4, 6, 9, 12, 13, 14].includes(layout);
+}
+
+function getSplitSlotCount(layout) {
+  return [12, 13, 14].includes(layout) ? layout - 10 : isSplitLayout(layout) ? layout : 0;
+}
+
+function getSplitGridDimensions(layout) {
+  if ([12, 13, 14].includes(layout)) return { cols: 1, rows: layout - 10 };
+  if (layout === 2) return { cols: 2, rows: 1 };
+  if (layout === 4) return { cols: 2, rows: 2 };
+  if (layout === 6) return { cols: 3, rows: 2 };
+  if (layout === 9) return { cols: 3, rows: 3 };
+  return { cols: 1, rows: 1 };
+}
+
 // ======================================
 // 2. 이미지 제한
 // ======================================
@@ -578,7 +595,7 @@ export function reflowAllTexts({
 // ======================================
 
 function drawBackground() {
-  const splitFrameActive = [2, 4, 6, 9].includes(state.splitLayout) &&
+  const splitFrameActive = isSplitLayout(state.splitLayout) &&
     state.frameType && state.frameType !== "none";
   ctx.fillStyle = splitFrameActive
     ? (state.frameColor || "#f472b6")
@@ -593,8 +610,7 @@ function drawBackground() {
 function getSplitGeometry(index) {
   const width = canvas.width;
   const height = canvas.height;
-  const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
-  const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
+  const { cols, rows } = getSplitGridDimensions(state.splitLayout);
   const framed = state.frameType && state.frameType !== "none";
   const unit = Math.min(width, height);
   const frameLine = unit * Math.max(1, Math.min(30, state.frameWidth || 8)) / 1000;
@@ -639,8 +655,8 @@ function drawImage() {
   const width = canvas.width;
   const height = canvas.height;
 
-  if ([2, 4, 6, 9].includes(state.splitLayout)) {
-    const slotCount = state.splitLayout;
+  if (isSplitLayout(state.splitLayout)) {
+    const slotCount = getSplitSlotCount(state.splitLayout);
     for (let index = 0; index < slotCount; index++) {
       const img = state.splitImages[index];
       const slot = getSplitGeometry(index);
@@ -687,7 +703,7 @@ function drawImageSelectionControls() {
 
   let rect = null;
   let slot = null;
-  if ([2, 4, 6, 9].includes(state.splitLayout)) {
+  if (isSplitLayout(state.splitLayout)) {
     const index = state.selectedSplitImageIndex;
     if (index === null || index === undefined || !state.splitImages[index]) return;
     slot = getSplitGeometry(index);
@@ -1467,8 +1483,7 @@ function drawLaceBow(x, y, size, color, lineWidth) {
 function drawSplitFrameGrid() {
   const width = canvas.width;
   const height = canvas.height;
-  const cols = [6, 9].includes(state.splitLayout) ? 3 : 2;
-  const rows = state.splitLayout === 2 ? 1 : state.splitLayout === 6 ? 2 : cols;
+  const { cols, rows } = getSplitGridDimensions(state.splitLayout);
   const unit = Math.min(width, height);
   const rail = width * 0.035;
   const frameStyles = {
@@ -1534,7 +1549,7 @@ function drawSplitFrameGrid() {
 
 function drawFrame() {
   if (!state.frameType || state.frameType === "none") return;
-  if (![2, 4, 6, 9].includes(state.splitLayout)) {
+  if (!isSplitLayout(state.splitLayout)) {
     drawFrameContent();
     return;
   }
