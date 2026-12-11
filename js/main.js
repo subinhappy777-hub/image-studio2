@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-sticker-display-scale-6";
+} from "./state.js?v=20261211-speech-shapes-1";
 
-import { handleFile } from "./file-validation.js?v=20261211-sticker-display-scale-6";
+import { handleFile } from "./file-validation.js?v=20261211-speech-shapes-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-sticker-display-scale-6";
+} from "./template.js?v=20261211-speech-shapes-1";
 
 import {
   addCustomFont,
@@ -682,9 +682,12 @@ function pickSticker(x, y) {
       if ((sticker.speechShape || "rounded") === "circle") {
         halfWidth *= 1.12;
         halfHeight *= 0.9;
-      } else if ((sticker.speechShape || "rounded") === "bubble") {
-        halfWidth += size * 0.04;
-        halfHeight += size * 0.2;
+      } else if (["bubble", "hand-bubble", "bubble-left", "bubble-right", "thought"].includes(sticker.speechShape)) {
+        halfWidth += size * 0.12;
+        halfHeight += size * 0.24;
+      } else if (sticker.speechShape === "burst") {
+        halfWidth *= 1.16;
+        halfHeight *= 1.18;
       }
     }
 
