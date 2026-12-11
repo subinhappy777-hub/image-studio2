@@ -1245,11 +1245,11 @@ function drawStickers({ compensateDisplayScale = true } = {}) {
 
     // 캔버스의 CSS 가로·세로 크기 조절은 편집 화면만 늘입니다.
     // 스티커는 역비율을 먼저 적용해 화면에서 원래 크기와 비율을 유지합니다.
+    ctx.translate(x, y);
+
     if (compensateDisplayScale) {
       ctx.scale(1 / displayScaleX, 1 / displayScaleY);
     }
-
-    ctx.translate(x, y);
 
     const rotation =
       (Number(sticker.rotation) || 0) * Math.PI / 180;
