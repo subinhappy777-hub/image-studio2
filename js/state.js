@@ -11,6 +11,8 @@ export const state = {
   selectedSplitImageIndex: null,
   aspectRatio: "1:1",
   zoomLevel: 1,
+  canvasWidthScale: 1,
+  canvasHeightScale: 1,
 
   frameType: "none",
   frameColor: "#f472b6",
@@ -120,12 +122,10 @@ export function updateCanvasSize() {
   const stageHeight = stage.clientHeight || Math.min(510, window.innerHeight * 0.58);
   const availableHeight = Math.max(120, stageHeight - 32);
 
-  const scale =
-    Math.min(availableWidth / width, availableHeight / height) *
-    state.zoomLevel;
+  const scale = Math.min(availableWidth / width, availableHeight / height) * state.zoomLevel;
 
-  const displayWidth = Math.max(1, Math.round(width * scale));
-  const displayHeight = Math.max(1, Math.round(height * scale));
+  const displayWidth = Math.max(1, Math.round(width * scale * state.canvasWidthScale));
+  const displayHeight = Math.max(1, Math.round(height * scale * state.canvasHeightScale));
 
   canvas.style.width = `${displayWidth}px`;
   canvas.style.height = `${displayHeight}px`;
@@ -136,8 +136,16 @@ export function updateCanvasSize() {
 
   document.getElementById("zoomLabel").textContent =
     `${Math.round(state.zoomLevel * 100)}%`;
-  const sizeSlider = document.getElementById("canvasSizeSlider");
-  if (sizeSlider) sizeSlider.value = String(Math.round(state.zoomLevel * 100));
+  const widthSlider = document.getElementById("canvasWidthSlider");
+  const heightSlider = document.getElementById("canvasHeightSlider");
+  const widthPercent = Math.round(state.canvasWidthScale * 100);
+  const heightPercent = Math.round(state.canvasHeightScale * 100);
+  if (widthSlider) widthSlider.value = String(widthPercent);
+  if (heightSlider) heightSlider.value = String(heightPercent);
+  const widthValue = document.getElementById("canvasWidthValue");
+  const heightValue = document.getElementById("canvasHeightValue");
+  if (widthValue) widthValue.value = `${widthPercent}%`;
+  if (heightValue) heightValue.value = `${heightPercent}%`;
 
   render();
 }

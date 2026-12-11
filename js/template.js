@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-canvas-size-slider-1";
+} from "./state.js?v=20261211-canvas-axes-1";
 
 // ======================================
 // 1. 저장소 설정

@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-canvas-size-slider-1";
+} from "./state.js?v=20261211-canvas-axes-1";
 
-import { handleFile } from "./file-validation.js?v=20261211-canvas-size-slider-1";
+import { handleFile } from "./file-validation.js?v=20261211-canvas-axes-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-canvas-size-slider-1";
+} from "./template.js?v=20261211-canvas-axes-1";
 
 import {
   addCustomFont,
@@ -1298,8 +1298,13 @@ $("zoomOutBtn").addEventListener("click", () => {
   updateCanvasSize();
 });
 
-$("canvasSizeSlider").addEventListener("input", e => {
-  state.zoomLevel = Number(e.target.value) / 100;
+$("canvasWidthSlider").addEventListener("input", e => {
+  state.canvasWidthScale = Number(e.target.value) / 100;
+  updateCanvasSize();
+});
+
+$("canvasHeightSlider").addEventListener("input", e => {
+  state.canvasHeightScale = Number(e.target.value) / 100;
   updateCanvasSize();
 });
 

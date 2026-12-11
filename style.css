@@ -252,23 +252,30 @@ canvas {
   font-size: 13px;
 }
 
-.zoom .zoom-size-control {
+.zoom .zoom-axis-control {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: clamp(130px, 22vw, 220px);
+  gap: 6px;
+  width: clamp(145px, 24vw, 230px);
   color: #334155;
   font-size: 12px;
   white-space: nowrap;
 }
 
-.zoom .zoom-size-control span {
+.zoom .zoom-axis-control span {
   min-width: 0;
 }
 
-.zoom .zoom-size-control input {
+.zoom .zoom-axis-control input {
   min-width: 50px;
   margin: 0;
+}
+
+.zoom .zoom-axis-control output {
+  min-width: 38px;
+  color: #475569;
+  font-size: 11px;
+  text-align: right;
 }
 
 /* ======================================
@@ -730,9 +737,9 @@ hr.divider {
     padding: 7px 5px;
   }
 
-  .zoom .zoom-size-control {
-    width: min(38vw, 175px);
-    gap: 5px;
+  .zoom .zoom-axis-control {
+    width: min(40vw, 185px);
+    gap: 4px;
     font-size: 11px;
   }
 
