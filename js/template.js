@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-sticker-display-scale-6";
+} from "./state.js?v=20261211-image-state-singleton-1";
 
 // ======================================
 // 1. 저장소 설정
