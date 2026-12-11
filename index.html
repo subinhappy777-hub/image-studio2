@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>짤·카드 스튜디오</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-canvas-axes-1">
+  <link rel="stylesheet" href="./style.css?v=20261211-canvas-percent-input-1">
   <!-- 다운로드 폰트 추가 (구글 폰트) -->
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Gothic:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -108,16 +108,18 @@
 
         <div class="zoom">
           <button id="zoomOutBtn" type="button" aria-label="축소">−</button>
-          <label class="zoom-axis-control" for="canvasWidthSlider">
-            <span>가로</span>
+          <div class="zoom-axis-control">
+            <label for="canvasWidthSlider">가로</label>
             <input id="canvasWidthSlider" type="range" min="25" max="150" step="5" value="100" aria-label="캔버스 가로 크기">
-            <output id="canvasWidthValue" for="canvasWidthSlider">100%</output>
-          </label>
-          <label class="zoom-axis-control" for="canvasHeightSlider">
-            <span>세로</span>
+            <input id="canvasWidthValue" class="zoom-percent-input" type="number" min="25" max="150" step="1" value="100" aria-label="캔버스 가로 크기 퍼센트">
+            <span class="zoom-percent-unit" aria-hidden="true">%</span>
+          </div>
+          <div class="zoom-axis-control">
+            <label for="canvasHeightSlider">세로</label>
             <input id="canvasHeightSlider" type="range" min="25" max="150" step="5" value="100" aria-label="캔버스 세로 크기">
-            <output id="canvasHeightValue" for="canvasHeightSlider">100%</output>
-          </label>
+            <input id="canvasHeightValue" class="zoom-percent-input" type="number" min="25" max="150" step="1" value="100" aria-label="캔버스 세로 크기 퍼센트">
+            <span class="zoom-percent-unit" aria-hidden="true">%</span>
+          </div>
           <span id="zoomLabel">100%</span>
           <button id="zoomInBtn" type="button" aria-label="확대">＋</button>
         </div>
@@ -424,7 +426,7 @@
   </div>
 
   <!-- JavaScript 연결 -->
-  <script type="module" src="./js/main.js?v=20261211-canvas-axes-1"></script>
+  <script type="module" src="./js/main.js?v=20261211-canvas-percent-input-1"></script>
 
 </body>
 

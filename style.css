@@ -271,11 +271,24 @@ canvas {
   margin: 0;
 }
 
-.zoom .zoom-axis-control output {
-  min-width: 38px;
+.zoom .zoom-percent-input {
+  width: 44px;
+  min-width: 44px;
+  padding: 3px 2px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  color: #1b2740;
+  background: #fff;
   color: #475569;
   font-size: 11px;
-  text-align: right;
+  text-align: center;
+}
+
+.zoom .zoom-percent-unit {
+  min-width: 0;
+  margin-left: -5px;
+  color: #475569;
+  font-size: 11px;
 }
 
 /* ======================================
@@ -733,12 +746,13 @@ hr.divider {
   }
 
   .zoom {
+    flex-wrap: wrap;
     gap: 8px;
     padding: 7px 5px;
   }
 
   .zoom .zoom-axis-control {
-    width: min(40vw, 185px);
+    width: min(43vw, 185px);
     gap: 4px;
     font-size: 11px;
   }

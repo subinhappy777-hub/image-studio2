@@ -144,8 +144,8 @@ export function updateCanvasSize() {
   if (heightSlider) heightSlider.value = String(heightPercent);
   const widthValue = document.getElementById("canvasWidthValue");
   const heightValue = document.getElementById("canvasHeightValue");
-  if (widthValue) widthValue.value = `${widthPercent}%`;
-  if (heightValue) heightValue.value = `${heightPercent}%`;
+  if (widthValue && document.activeElement !== widthValue) widthValue.value = String(widthPercent);
+  if (heightValue && document.activeElement !== heightValue) heightValue.value = String(heightPercent);
 
   render();
 }

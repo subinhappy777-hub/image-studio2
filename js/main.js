@@ -9,9 +9,9 @@ import {
   fitTextToCanvas,
   findFreeTextPosition,
   reflowAllTexts
-} from "./state.js?v=20261211-canvas-axes-1";
+} from "./state.js?v=20261211-canvas-percent-input-1";
 
-import { handleFile } from "./file-validation.js?v=20261211-canvas-axes-1";
+import { handleFile } from "./file-validation.js?v=20261211-canvas-percent-input-1";
 
 import {
   createTemplate,
@@ -19,7 +19,7 @@ import {
   closeTemplateModal,
   exportToJson,
   importFromJson
-} from "./template.js?v=20261211-canvas-axes-1";
+} from "./template.js?v=20261211-canvas-percent-input-1";
 
 import {
   addCustomFont,
@@ -1307,6 +1307,31 @@ $("canvasHeightSlider").addEventListener("input", e => {
   state.canvasHeightScale = Number(e.target.value) / 100;
   updateCanvasSize();
 });
+
+function bindCanvasPercentInput(inputId, stateKey) {
+  const input = $(inputId);
+  const update = () => {
+    if (input.value.trim() === "") {
+      updateCanvasSize();
+      return;
+    }
+    const percent = Math.max(25, Math.min(150, Math.round(Number(input.value) || 25)));
+    state[stateKey] = percent / 100;
+    updateCanvasSize();
+  };
+
+  input.addEventListener("change", update);
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      input.blur();
+    }
+  });
+  input.addEventListener("blur", update);
+}
+
+bindCanvasPercentInput("canvasWidthValue", "canvasWidthScale");
+bindCanvasPercentInput("canvasHeightValue", "canvasHeightScale");
 
 // ======================================
 // 15. 캔버스 마우스/터치 이벤트
