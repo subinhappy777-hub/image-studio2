@@ -1290,8 +1290,31 @@ function drawStickers() {
 
       ctx.beginPath();
       if (shape === "circle") {
-        const radius = Math.max(boxWidth, boxHeight) / 2;
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, boxWidth * 0.56, boxHeight * 0.68, 0, 0, Math.PI * 2);
+      } else if (shape === "bubble") {
+        const left = -boxWidth / 2;
+        const right = boxWidth / 2;
+        const top = -boxHeight / 2;
+        const bottom = boxHeight / 2;
+        const radius = Math.min(size * 0.15, boxHeight / 2);
+        const tailWidth = size * 0.24;
+        const tailHeight = size * 0.2;
+        const tailStart = left + boxWidth * 0.28;
+        const tailEnd = tailStart + tailWidth;
+
+        ctx.moveTo(left + radius, top);
+        ctx.lineTo(right - radius, top);
+        ctx.quadraticCurveTo(right, top, right, top + radius);
+        ctx.lineTo(right, bottom - radius);
+        ctx.quadraticCurveTo(right, bottom, right - radius, bottom);
+        ctx.lineTo(tailEnd, bottom);
+        ctx.quadraticCurveTo(tailEnd - tailWidth * 0.12, bottom + tailHeight * 0.55, tailStart + tailWidth * 0.2, bottom + tailHeight);
+        ctx.quadraticCurveTo(tailStart + tailWidth * 0.18, bottom + tailHeight * 0.45, tailStart, bottom);
+        ctx.lineTo(left + radius, bottom);
+        ctx.quadraticCurveTo(left, bottom, left, bottom - radius);
+        ctx.lineTo(left, top + radius);
+        ctx.quadraticCurveTo(left, top, left + radius, top);
+        ctx.closePath();
       } else {
         ctx.roundRect(-boxWidth / 2, -boxHeight / 2, boxWidth, boxHeight, size * 0.15);
       }
@@ -1584,3 +1607,4 @@ export function render(options = {}) {
   drawFrame();
   if (options.showControls !== false) drawImageSelectionControls();
 }
+
