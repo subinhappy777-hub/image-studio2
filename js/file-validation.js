@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-sticker-display-scale-5";
+} from "./state.js?v=20261211-sticker-display-scale-6";
 
 // ======================================
 // 1. 파일 형식 확인
