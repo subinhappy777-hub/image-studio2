@@ -1328,16 +1328,35 @@ function drawStickers({ compensateDisplayScale = true } = {}) {
         else if (kind==="double-rectangle") ctx.rect(left,top,boxWidth,boxHeight);
         else ctx.roundRect(left,top,boxWidth,boxHeight,size*.15);
       };
+      const strokeSpeechOutline = () => {
+        if (sticker.speechOutline !== true) return;
+        ctx.save();
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        if (fill === "none" && !sticker.speechOutlineColor) {
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.92)";
+          ctx.lineWidth = Math.max(3, size * 0.05);
+          ctx.stroke();
+          ctx.strokeStyle = "#fffdf7";
+          ctx.lineWidth = Math.max(1.5, size * 0.022);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = sticker.speechOutlineColor || "#111827";
+          ctx.lineWidth = Math.max(2, size * 0.025);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
       const paintPath = (kind = shape, fillShape = true) => {
         drawPath(kind);
         if(fillShape&&fill!=="none"){ctx.fillStyle=fill==="white"?"#ffffff":fill;ctx.fill();}
-        if(sticker.speechOutline===true){ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();}
+        strokeSpeechOutline();
       };
       paintPath();
       if(shape==="thought"){
         for(const dot of [{x:boxWidth*.3,y:boxHeight*.64,r:size*.065},{x:boxWidth*.43,y:boxHeight*.82,r:size*.04}]){
           ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);if(fill!=="none"){ctx.fillStyle=fill==="white"?"#ffffff":fill;ctx.fill();}
-          if(sticker.speechOutline===true){ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();}
+          strokeSpeechOutline();
         }
       }
       if(shape==="double-rectangle"&&sticker.speechOutline===true){
@@ -1346,11 +1365,18 @@ function drawStickers({ compensateDisplayScale = true } = {}) {
       }
       if(shape==="oval-accent"&&sticker.speechOutline===true){
         ctx.beginPath();ctx.arc(0,0,boxWidth*.62,Math.PI*1.08,Math.PI*1.38);ctx.moveTo(boxWidth*.45,boxHeight*.4);
-        ctx.arc(0,0,boxWidth*.62,Math.PI*.17,Math.PI*.38);ctx.strokeStyle=sticker.speechOutlineColor||"#111827";ctx.lineWidth=Math.max(2,size*.025);ctx.stroke();
+        ctx.arc(0,0,boxWidth*.62,Math.PI*.17,Math.PI*.38);strokeSpeechOutline();
       }
 
-      ctx.fillStyle = sticker.textColor || "#333333";
+      ctx.save();
+      ctx.fillStyle = sticker.textColor || (fill === "none" ? "#ffffff" : "#333333");
+      if (fill === "none" && !sticker.textColor) {
+        ctx.shadowColor = "rgba(15, 23, 42, 0.95)";
+        ctx.shadowBlur = Math.max(3, size * 0.08);
+        ctx.shadowOffsetY = size * 0.015;
+      }
       ctx.fillText(message, 0, 0);
+      ctx.restore();
     } else {
       ctx.font =
         `${size}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
