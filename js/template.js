@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-cut-count-labels-1";
+} from "./state.js?v=20261211-speech-shapes-4";
 
 // ======================================
 // 1. 저장소 설정
@@ -742,3 +742,4 @@ export function closeTemplateModal() {
     "true"
   );
 }
+
