@@ -612,6 +612,10 @@ hr.divider {
   margin-bottom: 12px;
 }
 
+.split-buttons.vertical-layouts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .split-buttons button {
   min-width: 0;
   padding: 8px 3px;
@@ -902,18 +906,35 @@ hr.divider {
   grid-template-rows: repeat(2, 1fr);
 }
 
+.split-overlay.mode-v2,
+.split-overlay.mode-v3,
+.split-overlay.mode-v4 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.split-overlay.mode-v2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.split-overlay.mode-v3 { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.split-overlay.mode-v4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+
 /* 기본 분할은 업로드 대기 상태로 보이고, 프레임을 골랐을 때만 흰 칸/격자를 표시 */
 .split-overlay.mode-2,
 .split-overlay.mode-4,
 .split-overlay.mode-6,
-.split-overlay.mode-9 {
+.split-overlay.mode-9,
+.split-overlay.mode-v2,
+.split-overlay.mode-v3,
+.split-overlay.mode-v4 {
   display: grid;
 }
 
 .split-overlay.mode-2 .split-zone-btn,
 .split-overlay.mode-4 .split-zone-btn,
 .split-overlay.mode-6 .split-zone-btn,
-.split-overlay.mode-9 .split-zone-btn {
+.split-overlay.mode-9 .split-zone-btn,
+.split-overlay.mode-v2 .split-zone-btn,
+.split-overlay.mode-v3 .split-zone-btn,
+.split-overlay.mode-v4 .split-zone-btn {
   min-width: 0;
   min-height: 0;
   margin: 5px;
@@ -929,7 +950,10 @@ hr.divider {
 .split-overlay.mode-2 .split-zone-btn:hover,
 .split-overlay.mode-4 .split-zone-btn:hover,
 .split-overlay.mode-6 .split-zone-btn:hover,
-.split-overlay.mode-9 .split-zone-btn:hover {
+.split-overlay.mode-9 .split-zone-btn:hover,
+.split-overlay.mode-v2 .split-zone-btn:hover,
+.split-overlay.mode-v3 .split-zone-btn:hover,
+.split-overlay.mode-v4 .split-zone-btn:hover {
   background: #303030;
   border-color: #ec4899;
 }
@@ -937,7 +961,10 @@ hr.divider {
 .split-overlay.mode-2.image-editing .split-zone-btn.selected,
 .split-overlay.mode-4.image-editing .split-zone-btn.selected,
 .split-overlay.mode-6.image-editing .split-zone-btn.selected,
-.split-overlay.mode-9.image-editing .split-zone-btn.selected {
+.split-overlay.mode-9.image-editing .split-zone-btn.selected,
+.split-overlay.mode-v2.image-editing .split-zone-btn.selected,
+.split-overlay.mode-v3.image-editing .split-zone-btn.selected,
+.split-overlay.mode-v4.image-editing .split-zone-btn.selected {
   outline: 2px solid #2563eb;
   outline-offset: -2px;
   box-shadow: none;
@@ -946,7 +973,10 @@ hr.divider {
 .split-overlay.frame-active.mode-2,
 .split-overlay.frame-active.mode-4,
 .split-overlay.frame-active.mode-6,
-.split-overlay.frame-active.mode-9 {
+.split-overlay.frame-active.mode-9,
+.split-overlay.frame-active.mode-v2,
+.split-overlay.frame-active.mode-v3,
+.split-overlay.frame-active.mode-v4 {
   inset: var(--split-frame-inset-y, 4.5%) var(--split-frame-inset-x, 4.5%);
   column-gap: var(--split-frame-gap-x, 1.5%);
   row-gap: var(--split-frame-gap-y, 1.5%);
@@ -961,7 +991,10 @@ hr.divider {
 .split-overlay.frame-active.mode-2 .split-zone-btn,
 .split-overlay.frame-active.mode-4 .split-zone-btn,
 .split-overlay.frame-active.mode-6 .split-zone-btn,
-.split-overlay.frame-active.mode-9 .split-zone-btn {
+.split-overlay.frame-active.mode-9 .split-zone-btn,
+.split-overlay.frame-active.mode-v2 .split-zone-btn,
+.split-overlay.frame-active.mode-v3 .split-zone-btn,
+.split-overlay.frame-active.mode-v4 .split-zone-btn {
   margin: 0;
   padding: 0;
   border: 0;
@@ -1710,5 +1743,4 @@ textarea:focus-visible {
   display: grid;
   gap: 10px;
 }
-
 

@@ -4,7 +4,7 @@ import {
   render,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-frame-ribbon-grid-1";
+} from "./state.js?v=20261211-vertical-strip-layout-1";
 
 // ======================================
 // 1. 파일 형식 확인
@@ -219,4 +219,3 @@ export async function handleFile(file, onBeforeApply = null) {
     }
   }
 }
-

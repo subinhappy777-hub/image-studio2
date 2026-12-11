@@ -3,7 +3,7 @@ import {
   updateCanvasSize,
   setStatus,
   reflowAllTexts
-} from "./state.js?v=20261211-frame-ribbon-grid-1";
+} from "./state.js?v=20261211-vertical-strip-layout-1";
 
 // ======================================
 // 1. 저장소 설정
@@ -402,7 +402,7 @@ export async function loadTemplate(id) {
 
     // ★ 사진 분할 상태 복원
     state.splitLayout =
-      [1, 2, 4, 6, 9].includes(template.splitLayout)
+      [1, 2, 4, 6, 9, 12, 13, 14].includes(template.splitLayout)
         ? template.splitLayout
         : 1;
 
@@ -432,7 +432,7 @@ export async function loadTemplate(id) {
     $("imageWidthScale").value = String(Math.round(state.imageScaleX * 100));
     $("imageHeightScale").value = String(Math.round(state.imageScaleY * 100));
     $("imageFit").value = state.imageFit;
-    $("imageFit").disabled = [2, 4, 6, 9].includes(state.splitLayout);
+    $("imageFit").disabled = [2, 4, 6, 9, 12, 13, 14].includes(state.splitLayout);
     $("imageScale").disabled = !image && !paddedSplitImages.some(Boolean);
     $("imageWidthScale").disabled = !image && !paddedSplitImages.some(Boolean);
     $("imageHeightScale").disabled = !image && !paddedSplitImages.some(Boolean);
@@ -742,4 +742,3 @@ export function closeTemplateModal() {
     "true"
   );
 }
-
